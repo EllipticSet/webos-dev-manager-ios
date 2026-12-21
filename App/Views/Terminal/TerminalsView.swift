@@ -6,6 +6,7 @@ struct TerminalsView: View {
   var terminals: TerminalSessions
 
   @Environment(DeviceStore.self) private var store
+  @State private var isKeyboardShown = false
 
   var body: some View {
     NavigationStack {
@@ -28,6 +29,15 @@ struct TerminalsView: View {
       }
       .navigationTitle("Terminal")
       .appMenu()
+      // The keyboard covers the tab bar, which would otherwise show through it, or on iPhone Duo's
+      // vertical bar peek out beside it. Hide Keyboard brings it back.
+      .toolbarVisibility(isKeyboardShown ? .hidden : .automatic, for: .tabBar)
+      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+        isKeyboardShown = true
+      }
+      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+        isKeyboardShown = false
+      }
       .toolbar {
         ToolbarItemGroup(placement: .primaryAction) {
           if let selected = terminals.selected {

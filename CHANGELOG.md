@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1
+
+### Changed
+- Terminal uses SwiftTerm 1.99.6, the preview of SwiftTerm 2.0, which processes output faster and renders the terminal with Metal.
+- While the keyboard is open in Terminal, the tab bar is hidden instead of showing through the keyboard, or on iPhone Duo's outer display, peeking out beside it. Hide Keyboard brings it back.
+- Updated the libraries the SSH connection is built on, swift-nio 2.106.1 and swift-nio-ssh 0.3.8 among them.
+
+### Fixed
+- In Check Connection, the status of each service stays on the right of its row. Before, it moved under the name of SSH Developer Mode (9922) when the name didn't fit beside it.
+- The Port field only accepts digits, also when typing on a hardware keyboard or pasting.
+
 ## 1.5.0
 
 ### Added

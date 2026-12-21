@@ -55,6 +55,11 @@ struct DeviceEditorView: View {
           TextField("Port", text: $portText)
             .keyboardType(.numberPad)
             .multilineTextAlignment(.trailing)
+            .onChange(of: portText) { _, newValue in
+              // A hardware keyboard or a paste can bypass the number pad.
+              let digits = String(newValue.filter { $0.isASCII && $0.isNumber }.prefix(5))
+              if digits != newValue { portText = digits }
+            }
         }
         LabeledContent("User") {
           TextField("User", text: $device.username)
@@ -177,7 +182,10 @@ struct DeviceEditorView: View {
   }
 
   private func reachabilityRow(_ title: LocalizedStringKey, _ isReachable: Bool) -> some View {
-    LabeledContent(title) {
+    // An HStack rather than LabeledContent, which stacks the status under a long title.
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Text(title)
+      Spacer(minLength: 0)
       Label(
         isReachable ? String(localized: "Reachable") : String(localized: "Not Reachable"),
         systemImage: isReachable ? "checkmark.circle.fill" : "xmark.circle"
@@ -185,7 +193,9 @@ struct DeviceEditorView: View {
       .foregroundStyle(isReachable ? Color.green : Color.secondary)
       .labelStyle(.titleAndIcon)
       .font(.subheadline)
+      .fixedSize()
     }
+    .accessibilityElement(children: .combine)
   }
 
   private var isShowingError: Binding<Bool> {

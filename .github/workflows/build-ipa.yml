@@ -36,6 +36,10 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      - name: Install Metal Toolchain
+        # SwiftTerm compiles Metal shaders, and Xcode ships the Metal compiler as a separate download.
+        run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+
       - name: Read version
         id: version
         run: |
