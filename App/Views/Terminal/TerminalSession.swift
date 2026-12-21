@@ -56,10 +56,10 @@ final class TerminalSession: Identifiable {
     do {
       let client = try await service.session.makeClient()
       self.client = client
-      let terminal = view.getTerminal()
+      let size = view.terminalDimensions
       let request = SSHChannelRequestEvent.PseudoTerminalRequest(
-        wantReply: true, term: "xterm-256color", terminalCharacterWidth: terminal.cols,
-        terminalRowHeight: terminal.rows, terminalPixelWidth: 0, terminalPixelHeight: 0,
+        wantReply: true, term: "xterm-256color", terminalCharacterWidth: size.cols,
+        terminalRowHeight: size.rows, terminalPixelWidth: 0, terminalPixelHeight: 0,
         terminalModes: SSHTerminalModes([:]))
       var receivedOutput = false
       do {
