@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.2
+
+### Changed
+- In landscape, the passcode screen shows the keypad beside the message, so every key and Forgot Passcode? fit without being cut off.
+- On iPhone Duo partially folded, the passcode screen stays off the fold: on the right half when you hold it like a book, and with the message on the top half and the keypad on the bottom half when it stands like a laptop.
+- With Touch ID or Face ID on, its button on the lock screen is beside Forgot Passcode? where there's room, so both fit on iPhone Duo.
+- In Add TV, swiping the sheet down no longer discards what you typed. Use Back or Cancel to leave without saving.
+
+### Fixed
+- The tab bar no longer disappears until you reopen the app. It happened with a terminal open in Terminal, when returning to the app in landscape and unlocking it with the passcode.
+- In Terminal, Delete now corrects what you're typing on TVs that only offer a basic terminal.
+- Errors say what went wrong, such as a repository that can't be reached or a folder on the TV that can't be written to, instead of saying that the TV closed the connection during sign-in.
+- Clear Log shows a message when the TV refuses to clear the log, instead of doing nothing.
+- In Info, the remaining Developer Mode time no longer starts over each time the screen is redrawn.
+- Corrected a grammatical error in the Italian description of Failsafe Mode.
+
 ## 1.5.1
 
 ### Changed

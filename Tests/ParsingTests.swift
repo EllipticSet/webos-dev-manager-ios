@@ -379,3 +379,53 @@ struct LunaCallLimitTests {
     #expect(builder.calls.first?.messages.count == 1)
   }
 }
+
+struct BasicLineEditorTests {
+  /// Types `keys` one at a time, as a keyboard does, and returns what reaches the shell.
+  private func output(typing keys: String) -> String {
+    var editor = BasicLineEditor()
+    return keys.unicodeScalars.map { editor.handle(String($0).utf8).output }.joined()
+  }
+
+  @Test func deleteCorrectsTheLineBeforeItIsSent() {
+    #expect(output(typing: "echo abX\u{7F}c\r") == "echo abc\n")
+    #expect(output(typing: "perchè\u{7F}é\r") == "perché\n")
+    #expect(output(typing: "\u{7F}\u{7F}ls\r") == "ls\n")
+  }
+
+  @Test func nothingIsSentBeforeReturn() {
+    #expect(output(typing: "reboot") == "")
+    #expect(output(typing: "reboot\u{03}ls\r") == "ls\n")
+    #expect(output(typing: "reboot\u{15}ls\r") == "ls\n")
+  }
+
+  @Test func arrowsAreIgnoredAndPastedLinesAreAllSent() {
+    var editor = BasicLineEditor()
+    #expect(editor.handle("\u{1B}[A".utf8).output == "")
+    let pasted = editor.handle("a\tb\nc\n".utf8)
+    #expect(pasted.output == "a\tb\nc\n")
+    #expect(pasted.echo == "a b\r\nc\r\n")
+  }
+}
+
+struct ErrorMessageTests {
+  private let signIn = DeviceError.message(for: CancellationError())
+
+  /// These used to fall back to the message about signing in to the TV.
+  @Test func networkAndFileErrorsDoNotBlameTheSignIn() {
+    let codes: [URLError.Code] = [
+      .notConnectedToInternet, .cannotFindHost, .timedOut, .networkConnectionLost,
+    ]
+    for code in codes { #expect(DeviceError.message(for: URLError(code)) != signIn) }
+    #expect(DeviceError.message(for: CocoaError(.fileReadNoSuchFile)) != signIn)
+  }
+}
+
+struct DevModeStatusTests {
+  @Test func expirationStaysPut() {
+    let checked = Date(timeIntervalSince1970: 1000)
+    let status = DevModeStatus(remaining: "01:00:30", checked: checked)
+    #expect(status.expiration == Date(timeIntervalSince1970: 4630))
+    #expect(DevModeStatus(remaining: "soon", checked: checked).expiration == nil)
+  }
+}

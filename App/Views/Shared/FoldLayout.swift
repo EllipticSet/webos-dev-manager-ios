@@ -1,19 +1,37 @@
 import SwiftUI
 
+extension GeometryProxy {
+  /// The area around the fold to keep clear while iPhone Duo is partially folded, or `nil` when
+  /// there's no fold in this view.
+  var activeFold: CGRect? {
+    guard #available(iOS 27.1, *),
+      let fold = reservedRegions(kind: .division).first(where: \.isActive)
+    else { return nil }
+    let area = CGRect(
+      x: fold.frame.minX - fold.margins.leading, y: fold.frame.minY - fold.margins.top,
+      width: fold.frame.width + fold.margins.leading + fold.margins.trailing,
+      height: fold.frame.height + fold.margins.top + fold.margins.bottom)
+    // The system moves a sheet to one side of the fold, which then only touches its edge.
+    let isInside = area.isVerticalFold
+      ? area.minX > 0 && area.maxX < size.width : area.minY > 0 && area.maxY < size.height
+    return isInside ? area : nil
+  }
+}
+
+extension CGRect {
+  /// Whether this fold runs from top to bottom, as when iPhone Duo is held like a book.
+  var isVerticalFold: Bool { height > width }
+}
+
 extension EdgeInsets {
   /// While iPhone Duo is partially folded, insets that keep a centered panel off the fold: on the
   /// trailing half when it's held like a book, and on the top half, the one that stands up, when it
   /// stands like a laptop. Zero otherwise.
   static func offFold(in proxy: GeometryProxy) -> EdgeInsets {
-    guard #available(iOS 27.1, *),
-      let fold = proxy.reservedRegions(kind: .division).first(where: \.isActive)
-    else { return EdgeInsets() }
-    if fold.frame.height > fold.frame.width {
-      return EdgeInsets(top: 0, leading: fold.frame.maxX + fold.margins.trailing, bottom: 0, trailing: 0)
-    } else {
-      let bottom = proxy.size.height - fold.frame.minY + fold.margins.top
-      return EdgeInsets(top: 0, leading: 0, bottom: bottom, trailing: 0)
-    }
+    guard let fold = proxy.activeFold else { return EdgeInsets() }
+    return fold.isVerticalFold
+      ? EdgeInsets(top: 0, leading: fold.maxX, bottom: 0, trailing: 0)
+      : EdgeInsets(top: 0, leading: 0, bottom: proxy.size.height - fold.minY, trailing: 0)
   }
 }
 

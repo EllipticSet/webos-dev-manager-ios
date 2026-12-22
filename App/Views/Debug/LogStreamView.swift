@@ -43,6 +43,7 @@ struct LogStreamView: View {
   /// Lines waiting for the next refresh. A busy TV sends far more than the list can redraw one by one.
   @State private var pendingEntries = PendingLogEntries()
   @State private var errorMessage: String?
+  @State private var clearFailure: String?
   @State private var searchText = ""
   @State private var isPaused = false
   @State private var isConfirmingClear = false
@@ -91,6 +92,11 @@ struct LogStreamView: View {
       "Clear the Log on the TV?", isPresented: $isConfirmingClear, actionTitle: "Clear",
       role: .destructive
     ) { clear() }
+    .alert("Couldn't Clear the Log", isPresented: isShowingClearFailure) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(clearFailure ?? "")
+    }
     .task { await stream() }
     .task {
       while !Task.isCancelled {
@@ -98,6 +104,10 @@ struct LogStreamView: View {
         showPendingEntries()
       }
     }
+  }
+
+  private var isShowingClearFailure: Binding<Bool> {
+    Binding { clearFailure != nil } set: { if !$0 { clearFailure = nil } }
   }
 
   private func stream() async {
@@ -144,7 +154,7 @@ struct LogStreamView: View {
         pendingEntries.items = []
         entries = []
       } catch {
-        errorMessage = DeviceError.message(for: error)
+        clearFailure = DeviceError.message(for: error)
       }
     }
   }
