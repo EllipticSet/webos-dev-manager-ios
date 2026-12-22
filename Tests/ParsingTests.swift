@@ -1,3 +1,4 @@
+import Citadel
 import Foundation
 import Testing
 import UIKit
@@ -418,6 +419,18 @@ struct ErrorMessageTests {
     ]
     for code in codes { #expect(DeviceError.message(for: URLError(code)) != signIn) }
     #expect(DeviceError.message(for: CocoaError(.fileReadNoSuchFile)) != signIn)
+  }
+
+  @Test func onlyErrorsAFullDiskCausesSuggestFreeingSpace() {
+    let fullDisk = DeviceError.message(for: SFTPStatusCode.failure)
+    for code in [14, 15] as [UInt32] {
+      #expect(DeviceError.message(for: SFTPStatusCode(code)) == fullDisk)
+    }
+    // Among them, 11 is a file that already exists and 20 an invalid name.
+    let others: [SFTPStatusCode] = [
+      .unsupportedOperation, .badMessage, .permissionDenied, .noSuchFile, .init(11), .init(20),
+    ]
+    for code in others { #expect(DeviceError.message(for: code) != fullDisk) }
   }
 }
 

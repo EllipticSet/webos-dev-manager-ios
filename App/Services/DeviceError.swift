@@ -74,9 +74,9 @@ enum DeviceError: LocalizedError {
     case let error as URLError:
       return message(for: error)
     case let error as SFTPMessage.Status:
-      return message(for: error)
+      return message(for: error.errorCode)
     case SFTPError.errorStatus(let status):
-      return message(for: status)
+      return message(for: status.errorCode)
     case SFTPError.connectionClosed, SFTPError.missingResponse:
       return DeviceError.timedOut.errorDescription ?? ""
     case is SFTPError, is DecodingError:
@@ -112,16 +112,20 @@ enum DeviceError: LocalizedError {
     }
   }
 
-  private static func message(for status: SFTPMessage.Status) -> String {
-    switch status.errorCode {
+  static func message(for status: SFTPStatusCode) -> String {
+    switch status {
     case .permissionDenied:
       String(localized: "The TV doesn't allow this file or folder to be changed or read.")
     case .noSuchFile:
       String(localized: "The file or folder doesn't exist on the TV anymore.")
     case .noConnection, .connectionLost:
       DeviceError.timedOut.errorDescription ?? ""
-    default:
+    // The version of SFTP that TVs use has no code for a full disk and reports a general failure.
+    // Later versions have 14 for a full disk and 15 for a full quota.
+    case .failure, .unknown(14), .unknown(15):
       String(localized: "The TV couldn't read or write the file. Check that it has enough free space.")
+    default:
+      String(localized: "The TV couldn't complete this operation on the file or folder.")
     }
   }
 }

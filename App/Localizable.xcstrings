@@ -3324,6 +3324,16 @@
         }
       }
     },
+    "The TV couldn't complete this operation on the file or folder.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La TV non è riuscita a completare questa operazione sul file o sulla cartella."
+          }
+        }
+      }
+    },
     "The TV couldn't read or write the file. Check that it has enough free space.": {
       "localizations": {
         "it": {
