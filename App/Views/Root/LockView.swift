@@ -10,7 +10,7 @@ struct LockView: View {
   @State private var lockoutRefresh = 0
 
   var body: some View {
-    VStack(spacing: 24) {
+    PasscodePad(entered: $entered, isDisabled: isLockedOut, onComplete: submit) {
       Spacer(minLength: 0)
       Image(systemName: "lock.fill")
         .font(.largeTitle)
@@ -18,26 +18,22 @@ struct LockView: View {
         .accessibilityHidden(true)
       Text("Enter Passcode")
         .font(.title2.bold())
-      PasscodePad(entered: $entered, isDisabled: isLockedOut, onComplete: submit)
+    } footer: {
       // The space is reserved so the pad doesn't move when a message appears.
       ZStack {
         Color.clear.frame(height: 22)
         status
       }
       Spacer(minLength: 0)
-      VStack(spacing: 14) {
-        if lock.biometricsEnabled && lock.isBiometryAvailable {
-          Button(lock.biometryName, systemImage: lock.biometrySymbol) {
-            Task { await lock.unlockWithBiometrics() }
-          }
-        }
-        Button("Forgot Passcode?") { isConfirmingErase = true }
+      // Side by side when they fit, because stacked they don't leave enough height for the keys on
+      // iPhone Duo.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 28) { actions }
+        VStack(spacing: 14) { actions }
       }
       .font(.subheadline)
       .frame(maxWidth: .infinity)
     }
-    .padding()
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color(.systemBackground))
     .sensoryFeedback(.error, trigger: failures)
     .task(id: lock.lockedUntil) {
@@ -52,6 +48,16 @@ struct LockView: View {
     } message: {
       Text("A forgotten passcode can't be recovered. This removes the passcode, saved TVs, and certificates from this iPhone. Your TVs aren't changed.")
     }
+  }
+
+  @ViewBuilder
+  private var actions: some View {
+    if lock.biometricsEnabled && lock.isBiometryAvailable {
+      Button(lock.biometryName, systemImage: lock.biometrySymbol) {
+        Task { await lock.unlockWithBiometrics() }
+      }
+    }
+    Button("Forgot Passcode?") { isConfirmingErase = true }
   }
 
   private var isLockedOut: Bool {

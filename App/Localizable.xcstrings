@@ -392,6 +392,16 @@
         }
       }
     },
+    "Can't reach the server. Check the address and your internet connection.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere il server. Controlla l’indirizzo e la connessione a Internet."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "it": {
@@ -735,6 +745,16 @@
         }
       }
     },
+    "Couldn't Clear the Log": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile svuotare il log"
+          }
+        }
+      }
+    },
     "Couldn't Load": {
       "localizations": {
         "it": {
@@ -1063,7 +1083,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disattiva tutte le modifiche di sistema all’avvio e lascia attivo il telnet di ripristino. Si attiva da solo se la TV si riavvia o si blocca nelle prime fasi dell’avvio."
+            "value": "Disattiva tutte le modifiche di sistema all’avvio e lascia attivo il telnet di ripristino. Si attiva da sola se la TV si riavvia o si blocca nelle prime fasi dell’avvio."
           }
         }
       }
@@ -3304,6 +3324,36 @@
         }
       }
     },
+    "The TV couldn't complete this operation on the file or folder.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La TV non è riuscita a completare questa operazione sul file o sulla cartella."
+          }
+        }
+      }
+    },
+    "The TV couldn't read or write the file. Check that it has enough free space.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La TV non è riuscita a leggere o scrivere il file. Controlla che abbia abbastanza spazio libero."
+          }
+        }
+      }
+    },
+    "The TV doesn't allow this file or folder to be changed or read.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La TV non permette di leggere o modificare questo file o questa cartella."
+          }
+        }
+      }
+    },
     "The TV isn't responding. Make sure it's on and on the same network.": {
       "localizations": {
         "it": {
@@ -3434,6 +3484,16 @@
         }
       }
     },
+    "The connection to the server failed. Check your internet connection and try again.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connessione al server non è riuscita. Controlla la connessione a Internet e riprova."
+          }
+        }
+      }
+    },
     "The credentials saved on this iPhone will be deleted. The TV won't be changed.": {
       "localizations": {
         "it": {
@@ -3450,6 +3510,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il pacchetto scaricato non corrisponde al checksum del repository."
+          }
+        }
+      }
+    },
+    "The file or folder doesn't exist on the TV anymore.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file o la cartella non esiste più sulla TV."
           }
         }
       }
@@ -3534,6 +3604,16 @@
         }
       }
     },
+    "The server isn't responding. Try again later.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server non risponde. Riprova più tardi."
+          }
+        }
+      }
+    },
     "The session expires after a period set by LG, and the TV removes installed apps if it isn't renewed.": {
       "localizations": {
         "it": {
@@ -3574,6 +3654,16 @@
         }
       }
     },
+    "This address isn't secure. Use one that starts with https.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo indirizzo non è sicuro. Usane uno che inizia con https."
+          }
+        }
+      }
+    },
     "This app doesn't collect data. Credentials stay in this iPhone's keychain and are used only to connect to your TVs.": {
       "localizations": {
         "it": {
@@ -3590,6 +3680,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa app accede a %@ tramite SSH. Dopo il riavvio della TV, non potrà connettersi finché non riattivi SSH Server in Homebrew Channel sulla TV."
+          }
+        }
+      }
+    },
+    "This iPhone isn't connected to the internet.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo iPhone non è connesso a Internet."
           }
         }
       }

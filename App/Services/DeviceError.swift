@@ -71,6 +71,18 @@ enum DeviceError: LocalizedError {
       return String(localized: "The TV rejected the sign-in. Check the user and credentials. With Developer Mode, also make sure the session is active and the key is up to date.")
     case CitadelError.channelCreationFailed, SSHClientError.channelCreationFailed:
       return DeviceError.timedOut.errorDescription ?? ""
+    case let error as URLError:
+      return message(for: error)
+    case let error as SFTPMessage.Status:
+      return message(for: error.errorCode)
+    case SFTPError.errorStatus(let status):
+      return message(for: status.errorCode)
+    case SFTPError.connectionClosed, SFTPError.missingResponse:
+      return DeviceError.timedOut.errorDescription ?? ""
+    case is SFTPError, is DecodingError:
+      return DeviceError.invalidResponse.errorDescription ?? ""
+    case let error as CocoaError:
+      return error.localizedDescription
     case let error as LocalizedError where error.errorDescription != nil:
       return error.errorDescription!
     case is IOError, is ChannelError:
@@ -80,6 +92,40 @@ enum DeviceError: LocalizedError {
     default:
       // Citadel's handshake errors are internal types with no readable description.
       return String(localized: "The TV closed the connection during sign-in. Make sure Developer Mode is on and try again.")
+    }
+  }
+
+  /// Repositories and LG's service are the only addresses loaded this way without an error of their
+  /// own, so these are about the internet connection rather than the TV.
+  private static func message(for error: URLError) -> String {
+    switch error.code {
+    case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff:
+      String(localized: "This iPhone isn't connected to the internet.")
+    case .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost, .badURL, .unsupportedURL:
+      String(localized: "Can't reach the server. Check the address and your internet connection.")
+    case .timedOut:
+      String(localized: "The server isn't responding. Try again later.")
+    case .appTransportSecurityRequiresSecureConnection:
+      String(localized: "This address isn't secure. Use one that starts with https.")
+    default:
+      String(localized: "The connection to the server failed. Check your internet connection and try again.")
+    }
+  }
+
+  static func message(for status: SFTPStatusCode) -> String {
+    switch status {
+    case .permissionDenied:
+      String(localized: "The TV doesn't allow this file or folder to be changed or read.")
+    case .noSuchFile:
+      String(localized: "The file or folder doesn't exist on the TV anymore.")
+    case .noConnection, .connectionLost:
+      DeviceError.timedOut.errorDescription ?? ""
+    // The version of SFTP that TVs use has no code for a full disk and reports a general failure.
+    // Later versions have 14 for a full disk and 15 for a full quota.
+    case .failure, .unknown(14), .unknown(15):
+      String(localized: "The TV couldn't read or write the file. Check that it has enough free space.")
+    default:
+      String(localized: "The TV couldn't complete this operation on the file or folder.")
     }
   }
 }

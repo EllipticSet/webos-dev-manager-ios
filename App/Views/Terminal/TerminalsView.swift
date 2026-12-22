@@ -33,7 +33,10 @@ struct TerminalsView: View {
       // vertical bar peek out beside it. Hide Keyboard brings it back.
       .toolbarVisibility(isKeyboardShown ? .hidden : .automatic, for: .tabBar)
       .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-        isKeyboardShown = true
+        // iOS also announces a keyboard that never appears, such as when the app returns to the
+        // foreground in landscape, and no hiding follows. This tab hears it even while another one
+        // is showing, so the tab bar would stay hidden everywhere.
+        isKeyboardShown = terminals.selected?.view.isFirstResponder == true
       }
       .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
         isKeyboardShown = false

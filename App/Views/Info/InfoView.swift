@@ -104,9 +104,9 @@ struct InfoView: View {
 
   @ViewBuilder
   private var devModeRemainingRow: some View {
-    if let interval = devMode?.remainingInterval {
+    if let expiration = devMode?.expiration {
       LabeledContent("Time Left") {
-        Text(Date.now.addingTimeInterval(interval), style: .timer)
+        Text(expiration, style: .timer)
           .monospacedDigit()
       }
     } else if let remaining = devMode?.remaining {

@@ -23,17 +23,16 @@ struct PasscodeSheet: View {
 
   var body: some View {
     NavigationStack {
-      VStack(spacing: 24) {
+      PasscodePad(entered: $entered, onComplete: submit) {
         Text(prompt)
           .font(.headline)
-        PasscodePad(entered: $entered, onComplete: submit)
+          .multilineTextAlignment(.center)
+      } footer: {
         Text(message ?? " ")
           .font(.subheadline)
           .foregroundStyle(.red)
           .multilineTextAlignment(.center)
       }
-      .padding()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

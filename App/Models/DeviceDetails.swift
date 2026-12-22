@@ -33,12 +33,19 @@ struct DevModeStatus: Hashable, Sendable {
   var token: String?
   /// Time left as the LG server reports it, `HH:MM:SS` when it can be parsed.
   var remaining: String?
+  /// When the server was asked, which is what the time left counts from.
+  var checked = Date.now
 
   var remainingInterval: TimeInterval? {
     guard let remaining else { return nil }
     let parts = remaining.split(separator: ":").compactMap { TimeInterval($0) }
     guard parts.count == 3 else { return nil }
     return parts[0] * 3600 + parts[1] * 60 + parts[2]
+  }
+
+  /// Fixed when the server answers, so that showing it again later doesn't restart the countdown.
+  var expiration: Date? {
+    remainingInterval.map { checked.addingTimeInterval($0) }
   }
 }
 

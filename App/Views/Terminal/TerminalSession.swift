@@ -28,6 +28,7 @@ final class TerminalSession: Identifiable {
   @ObservationIgnored private let service: DeviceService
   @ObservationIgnored private var task: Task<Void, Never>?
   @ObservationIgnored private var writer: TTYStdinWriter?
+  @ObservationIgnored private var lineEditor = BasicLineEditor()
   @ObservationIgnored private var client: SSHClient?
 
   init(title: String, service: DeviceService) {
@@ -42,7 +43,9 @@ final class TerminalSession: Identifiable {
   func start() {
     task?.cancel()
     status = .connecting
+    if isDumb { view.feed(text: "\u{1B}[?45l") }
     isDumb = false
+    lineEditor = BasicLineEditor()
     task = Task { await run() }
   }
 
@@ -77,6 +80,8 @@ final class TerminalSession: Identifiable {
         // Developer Mode shells on some firmware refuse a PTY; use a plain shell like the desktop app.
         guard !receivedOutput, !Task.isCancelled else { throw error }
         isDumb = true
+        // Lets Delete go back over a line that wrapped.
+        view.feed(text: "\u{1B}[?45h")
         feedLine(String(localized: "Basic terminal: this TV doesn't offer a full terminal."))
         do {
           try await client.withTTY { inbound, outbound in
@@ -119,9 +124,11 @@ final class TerminalSession: Identifiable {
     guard let writer else { return }
     var outgoing = Array(bytes)
     if isDumb {
-      // A plain shell has no line discipline, so echo locally and send newlines.
-      outgoing = outgoing.map { $0 == 0x0D ? 0x0A : $0 }
-      view.feed(byteArray: outgoing.flatMap { $0 == 0x0A ? [UInt8(0x0D), 0x0A] : [$0] }[...])
+      // A plain shell has no line discipline, so echo and edit the line here.
+      let (echo, output) = lineEditor.handle(bytes)
+      view.feed(text: echo)
+      outgoing = Array(output.utf8)
+      guard !outgoing.isEmpty else { return }
     }
     Task { try? await writer.write(ByteBuffer(bytes: outgoing)) }
   }

@@ -11,6 +11,8 @@ struct DeviceEditorView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dismissAddFlow) private var dismissAddFlow
 
+  /// What the form opened with, to tell whether closing it would lose anything.
+  @State private var original: (device: Device, secrets: DeviceSecrets)?
   @State private var portText = ""
   @State private var isImportingKey = false
   @State private var isSaving = false
@@ -20,6 +22,12 @@ struct DeviceEditorView: View {
   @State private var keyFileName: String?
   @State private var didForgetHostKey = false
   @State private var shouldUpdateKey = false
+
+  private var hasChanges: Bool {
+    guard let original else { return false }
+    return device != original.device || secrets != original.secrets
+      || portText != String(original.device.port)
+  }
 
   private var canSave: Bool {
     guard !device.name.trimmed.isEmpty, !device.host.trimmed.isEmpty,
@@ -121,7 +129,13 @@ struct DeviceEditorView: View {
         }
       }
     }
-    .onAppear { portText = String(device.port) }
+    .onAppear {
+      guard original == nil else { return }
+      original = (device, secrets)
+      portText = String(device.port)
+    }
+    // Swiping the sheet down would lose what was typed without asking. Back still leaves the form.
+    .interactiveDismissDisabled(hasChanges || isSaving)
     .fileImporter(isPresented: $isImportingKey, allowedContentTypes: [.data, .text]) { result in
       importKey(result)
     }
