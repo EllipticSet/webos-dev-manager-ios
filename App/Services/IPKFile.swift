@@ -15,10 +15,10 @@ enum IPKFile {
   }
 
   /// Copies a file chosen in a file panel to a temporary file, to be removed with `TemporaryFiles`,
-  /// or returns nil if it isn't a package.
-  static func temporaryCopy(of url: URL) throws -> URL? {
-    let didAccess = url.startAccessingSecurityScopedResource()
-    defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+  /// or returns nil if it isn't a package. It runs off the main actor because a large file, or one
+  /// that its provider has to download first, can take a while.
+  @concurrent
+  static func temporaryCopy(of url: URL) async throws -> URL? {
     guard try isPackage(url) else { return nil }
     let copy = try TemporaryFiles.makeURL(named: url.lastPathComponent)
     do {
