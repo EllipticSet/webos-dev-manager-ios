@@ -232,6 +232,40 @@ struct DeviceOutputTests {
   }
 }
 
+struct IPKFileTests {
+  private func copy(name: String, content: String) async throws -> URL? {
+    let file = try TemporaryFiles.makeURL(named: name)
+    defer { TemporaryFiles.remove(file) }
+    try Data(content.utf8).write(to: file)
+    return try await IPKFile.temporaryCopy(of: file)
+  }
+
+  @Test(arguments: ["app.ipk", "APP.IPK", "app.ipk.zip", "app.ipk.bin", "app"])
+  func packagesAreCopied(name: String) async throws {
+    let content = "!<arch>\ndebian-binary"
+    let copy = try #require(try await copy(name: name, content: content))
+    defer { TemporaryFiles.remove(copy) }
+    // The original is gone by now, so the copy doesn't depend on it.
+    #expect(try Data(contentsOf: copy) == Data(content.utf8))
+  }
+
+  @Test func extensionIsEnough() async throws {
+    let copy = try #require(try await copy(name: "app.Ipk", content: ""))
+    TemporaryFiles.remove(copy)
+  }
+
+  @Test(arguments: ["PK\u{3}\u{4}archive", "!<arch>", ""])
+  func otherFilesAreRejected(content: String) async throws {
+    #expect(try await copy(name: "app.zip", content: content) == nil)
+  }
+
+  @Test func missingFileIsReported() async {
+    await #expect(throws: CocoaError.self) {
+      try await IPKFile.temporaryCopy(of: URL(filePath: "/nonexistent/app.ipk"))
+    }
+  }
+}
+
 struct ChecksumTests {
   @Test func verifiesDownloads() throws {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

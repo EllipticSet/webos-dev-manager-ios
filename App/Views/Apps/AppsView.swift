@@ -43,8 +43,11 @@ struct AppsView: View {
           Button("Install IPK", systemImage: "square.and.arrow.down") { isImporting = true }
         }
       }
-      .fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
-        install(result)
+      // In the background so it doesn't compete with the other tabs' file panels.
+      .background {
+        Color.clear.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
+          install(result)
+        }
       }
       .task(id: repositories.enabledSources) {
         let sources = repositories.enabledSources
@@ -56,20 +59,60 @@ struct AppsView: View {
   }
 
   private func install(_ result: Result<URL, Error>) {
-    guard case .success(let url) = result else { return }
-    guard url.pathExtension.lowercased() == "ipk" else {
-      operations.failure = .init(
-        title: String(localized: "Invalid File"),
-        message: String(localized: "Choose a package with the .ipk extension."))
+    let url: URL
+    do {
+      url = try result.get()
+    } catch CocoaError.userCancelled {
+      return
+    } catch {
+      showOpenFailure(error)
       return
     }
+    guard operations.activity == nil else { return }
     let service = service
     let model = model
+    // Access starts here rather than in the operation, while the panel's grant is surely valid.
+    let didAccess = url.startAccessingSecurityScopedResource()
     operations.run("Installing \(url.lastPathComponent)") { progress in
-      let didAccess = url.startAccessingSecurityScopedResource()
-      defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
-      try await service.install(fileAt: url, progress: progress)
+      let package = try await copyPackage(at: url, didAccess: didAccess)
+      defer { TemporaryFiles.remove(package) }
+      try Task.checkCancellation()
+      try await service.install(fileAt: package, progress: progress)
       await model.load(service: service)
+    }
+  }
+
+  /// Copies the picked package, so the upload doesn't depend on access to the original. A file that
+  /// can't be used gets its own alert, and ends the operation as cancelled so it shows no other.
+  private func copyPackage(at url: URL, didAccess: Bool) async throws -> URL {
+    defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+    let copy: URL?
+    do {
+      copy = try await IPKFile.temporaryCopy(of: url)
+    } catch {
+      showOpenFailure(error)
+      throw CancellationError()
+    }
+    guard let copy else {
+      showImportFailure(
+        title: String(localized: "Invalid File"),
+        message: String(localized: "Choose a package with the .ipk extension."))
+      throw CancellationError()
+    }
+    return copy
+  }
+
+  private func showOpenFailure(_ error: Error) {
+    showImportFailure(
+      title: String(localized: "Couldn't Open File"), message: DeviceError.message(for: error))
+  }
+
+  /// Waits for the document picker to finish dismissing, since an alert presented before is dropped.
+  private func showImportFailure(title: String, message: String) {
+    let operations = operations
+    Task {
+      try? await Task.sleep(for: .seconds(0.5))
+      operations.failure = .init(title: title, message: message)
     }
   }
 }

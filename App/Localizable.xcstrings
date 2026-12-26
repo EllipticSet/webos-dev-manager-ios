@@ -765,6 +765,16 @@
         }
       }
     },
+    "Couldn't Open File": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aprire il file"
+          }
+        }
+      }
+    },
     "Couldn't Save the Certificate": {
       "localizations": {
         "it": {
