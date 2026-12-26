@@ -43,8 +43,11 @@ struct AppsView: View {
           Button("Install IPK", systemImage: "square.and.arrow.down") { isImporting = true }
         }
       }
-      .fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
-        install(result)
+      // In the background so it doesn't compete with the other tabs' file panels.
+      .background {
+        Color.clear.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
+          install(result)
+        }
       }
       .task(id: repositories.enabledSources) {
         let sources = repositories.enabledSources
@@ -56,20 +59,40 @@ struct AppsView: View {
   }
 
   private func install(_ result: Result<URL, Error>) {
-    guard case .success(let url) = result else { return }
-    guard url.pathExtension.lowercased() == "ipk" else {
-      operations.failure = .init(
-        title: String(localized: "Invalid File"),
-        message: String(localized: "Choose a package with the .ipk extension."))
+    let name: String
+    let package: URL
+    do {
+      let url = try result.get()
+      guard let copy = try IPKFile.temporaryCopy(of: url) else {
+        showImportFailure(
+          title: String(localized: "Invalid File"),
+          message: String(localized: "Choose a package with the .ipk extension."))
+        return
+      }
+      name = url.lastPathComponent
+      package = copy
+    } catch CocoaError.userCancelled {
+      return
+    } catch {
+      showImportFailure(
+        title: String(localized: "Couldn't Open File"), message: DeviceError.message(for: error))
       return
     }
     let service = service
     let model = model
-    operations.run("Installing \(url.lastPathComponent)") { progress in
-      let didAccess = url.startAccessingSecurityScopedResource()
-      defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
-      try await service.install(fileAt: url, progress: progress)
+    operations.run("Installing \(name)") { progress in
+      defer { TemporaryFiles.remove(package) }
+      try await service.install(fileAt: package, progress: progress)
       await model.load(service: service)
+    }
+  }
+
+  /// Waits for the document picker to finish dismissing, since an alert presented before is dropped.
+  private func showImportFailure(title: String, message: String) {
+    let operations = operations
+    Task {
+      try? await Task.sleep(for: .seconds(0.5))
+      operations.failure = .init(title: title, message: message)
     }
   }
 }

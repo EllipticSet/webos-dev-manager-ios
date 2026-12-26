@@ -66,8 +66,11 @@ struct LunaMonitorView: View {
         }
       }
     }
-    .fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
-      open(result)
+    // In the background so it doesn't compete with the other tabs' file panels.
+    .background {
+      Color.clear.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
+        open(result)
+      }
     }
     .sheet(item: $selectedCall) { call in
       NavigationStack {

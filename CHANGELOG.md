@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.3
+
+### Changed
+- Install IPK also accepts packages that were renamed when they were saved, such as app.ipk.zip, by recognizing their content.
+
+### Fixed
+- In Apps, choosing a file with Install IPK no longer does nothing: the installation starts, or a message says why the file can't be used.
+- Install IPK copies the package before sending it to the TV, so the installation no longer depends on the original file staying available.
+
 ## 1.5.2
 
 ### Changed
