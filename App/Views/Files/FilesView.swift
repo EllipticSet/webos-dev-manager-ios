@@ -380,10 +380,6 @@ struct DirectoryView: View {
     // Access starts here rather than in the operation, which may have to wait for others.
     let accessed = urls.filter { $0.startAccessingSecurityScopedResource() }
     operations.run("Uploading to TV", continuesInBackground: true, allowsRepeats: true) { progress in
-      defer {
-        accessed.forEach { $0.stopAccessingSecurityScopedResource() }
-        removeDroppedCopies(urls)
-      }
       for url in urls {
         let name = url.lastPathComponent
         try await session.uploadReplacing(url, to: directory.appendingPathSegment(name)) {
@@ -391,6 +387,9 @@ struct DirectoryView: View {
         }
       }
       await load()
+    } cleanUp: {
+      accessed.forEach { $0.stopAccessingSecurityScopedResource() }
+      removeDroppedCopies(urls)
     }
   }
 

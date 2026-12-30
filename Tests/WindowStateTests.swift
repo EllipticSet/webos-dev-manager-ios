@@ -108,6 +108,30 @@ struct OperationCenterTests {
     try await waitUntil { log.last == "again" }
   }
 
+  @Test func cleanUpAlwaysRunsOnce() async throws {
+    let turns = DeviceTurns()
+    let tv = DeviceSetupMode.rooted.makeDevice()
+    let (first, second) = (OperationCenter(turns: turns), OperationCenter(turns: turns))
+    first.device = tv
+    second.device = tv
+    var log: [String] = []
+    first.run("Slow") { _ in try await Task.sleep(for: .seconds(60)) } cleanUp: { log.append("slow") }
+    first.run("Slow") { _ in } cleanUp: { log.append("repeated") }
+    #expect(log == ["repeated"])
+    // Canceled while it waits for the other window, so it never starts.
+    second.run("Waiting") { _ in log.append("started") } cleanUp: { log.append("waiting") }
+    try await waitUntil { second.activity?.status.isEmpty == false }
+    second.cancel()
+    try await waitUntil { second.activity == nil }
+    #expect(log == ["repeated", "waiting"])
+    first.cancel()
+    try await waitUntil { first.activity == nil }
+    second.run("Failing") { _ in throw DeviceError.invalidResponse } cleanUp: { log.append("failing") }
+    second.run("Done") { _ in log.append("done") } cleanUp: { log.append("done cleaned") }
+    try await waitUntil { second.activity == nil }
+    #expect(log == ["repeated", "waiting", "slow", "failing", "done", "done cleaned"])
+  }
+
   @Test func aFailureWaitsForThePreviousOneToBeDismissed() {
     let center = OperationCenter()
     center.failure = .init(title: "A", message: "")

@@ -31,6 +31,7 @@ final class OperationCenter {
     var device: Device?
     var continuesInBackground: Bool
     var operation: (@escaping Progress) async throws -> Void
+    var cleanUp: () -> Void
   }
 
   /// The TV the window shows, which the operations started from now on are for.
@@ -75,10 +76,13 @@ final class OperationCenter {
   ///     leaves the screen.
   ///   - allowsRepeats: Whether it can wait behind another with the same title, item and TV. Otherwise a second
   ///     tap on the same button does nothing.
+  ///   - cleanUp: Releases what was set aside for the operation before calling this. It always runs once,
+  ///     also when the operation is canceled before its turn or does nothing.
   func run(
     _ title: LocalizedStringResource, itemID: String? = nil, continuesInBackground: Bool = false,
     allowsRepeats: Bool = false,
-    operation: @escaping (@escaping Progress) async throws -> Void
+    operation: @escaping (@escaping Progress) async throws -> Void,
+    cleanUp: @escaping () -> Void = {}
   ) {
     let title = String(localized: title)
     let isRunning = activity.map {
@@ -87,11 +91,11 @@ final class OperationCenter {
     let isWaiting = pending.contains {
       $0.title == title && $0.itemID == itemID && $0.device?.id == device?.id
     }
-    guard allowsRepeats || !(isRunning || isWaiting) else { return }
+    guard allowsRepeats || !(isRunning || isWaiting) else { return cleanUp() }
     pending.append(
       Pending(
         title: title, itemID: itemID, device: device, continuesInBackground: continuesInBackground,
-        operation: operation))
+        operation: operation, cleanUp: cleanUp))
     startNext()
   }
 
@@ -120,6 +124,7 @@ final class OperationCenter {
       } catch {
         // Canceled while waiting, so there's nothing to report or to hand over.
       }
+      next.cleanUp()
       self.activity = nil
       startNext()
     }

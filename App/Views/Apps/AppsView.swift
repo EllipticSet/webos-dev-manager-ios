@@ -118,19 +118,20 @@ struct AppsView: View {
     operations.run(
       "Installing \(url.lastPathComponent)", continuesInBackground: true, allowsRepeats: true
     ) { progress in
-      defer { if isCopy { TemporaryFiles.remove(url) } }
-      let package = try await copyPackage(at: url, didAccess: didAccess)
+      let package = try await copyPackage(at: url)
       defer { TemporaryFiles.remove(package) }
       try Task.checkCancellation()
       try await service.install(fileAt: package, progress: progress)
       await model.load(service: service)
+    } cleanUp: {
+      if didAccess { url.stopAccessingSecurityScopedResource() }
+      if isCopy { TemporaryFiles.remove(url) }
     }
   }
 
   /// Copies the picked package, so the upload doesn't depend on access to the original. A file that
   /// can't be used gets its own alert, and ends the operation as cancelled so it shows no other.
-  private func copyPackage(at url: URL, didAccess: Bool) async throws -> URL {
-    defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+  private func copyPackage(at url: URL) async throws -> URL {
     let copy: URL?
     do {
       copy = try await IPKFile.temporaryCopy(of: url)
