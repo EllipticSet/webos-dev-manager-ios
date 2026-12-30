@@ -11,6 +11,14 @@ on:
       - "docs/**"
       - ".gitignore"
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Where to build
+        type: choice
+        options:
+          - github
+          - self-hosted
+        default: github
 
 permissions:
   contents: write
@@ -28,8 +36,8 @@ env:
 jobs:
   build:
     # The project uses the JSON .xcproj format, which needs Xcode 27 or later.
-    # The xcode-27 image is the only GitHub-hosted runner that has it.
-    runs-on: xcode-27
+    # Pushes use GitHub's xcode-27 image; a manual run can use the self-hosted Mac instead.
+    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "macOS", "ARM64", "dev-manager"]') || 'xcode-27' }}
     steps:
       - uses: actions/checkout@v7
 
