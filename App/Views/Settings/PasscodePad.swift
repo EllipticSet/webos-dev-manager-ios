@@ -131,6 +131,7 @@ private struct PasscodeKeys: View {
         .font(.title2)
         .frame(width: keySize, height: keySize)
         .contentShape(.circle)
+        .keyboardShortcut(.delete, modifiers: [])
         .disabled(entered.isEmpty)
       }
     }
@@ -151,5 +152,7 @@ private struct PasscodeKeys: View {
         .background(.quaternary, in: .circle)
     }
     .buttonStyle(.plain)
+    // Lets a hardware keyboard, common on iPad, type the passcode.
+    .keyboardShortcut(KeyEquivalent(Character(digit)), modifiers: [])
   }
 }

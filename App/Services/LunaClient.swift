@@ -6,13 +6,15 @@ typealias LunaResponse = [String: Any]
 struct LunaClient: Sendable {
   var session: DeviceSession
 
+  /// Set `isRead` for calls that change nothing on the TV, so that they're repeated if it leaves them
+  /// unanswered.
   @discardableResult
   func call(
     _ uri: String, parameters: [String: Any] = [:], isPublic: Bool = true,
-    falseAsError: Bool = true
+    falseAsError: Bool = true, isRead: Bool = false
   ) async throws -> LunaResponse {
     let command = try "\(sender(isPublic)) -n 1 \(uri) \(encode(parameters).shellQuoted)"
-    let output = try await session.execute(command)
+    let output = try await isRead ? session.executeRead(command) : session.execute(command)
     if output.status == 127 { throw DeviceError.notWebOS }
     guard
       let response = try? JSONSerialization.jsonObject(with: output.stdout) as? LunaResponse

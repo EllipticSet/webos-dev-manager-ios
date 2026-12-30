@@ -34,6 +34,12 @@
             "state" : "translated",
             "value" : "Dev Manager usa Face ID per sbloccare l’app."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dev Manager использует Face ID для разблокировки приложения."
+          }
         }
       }
     },
@@ -45,6 +51,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dev Manager si connette alle TV sulla rete locale per installare app, gestire i file e aprire un terminale."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dev Manager подключается к телевизорам в локальной сети, чтобы устанавливать приложения, управлять файлами и открывать терминал."
           }
         }
       }

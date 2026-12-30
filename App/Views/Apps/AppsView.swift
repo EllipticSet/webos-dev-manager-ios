@@ -7,54 +7,91 @@ struct AppsView: View {
   @Environment(DeviceStore.self) private var store
   @Environment(OperationCenter.self) private var operations
   @Environment(RepositoryStore.self) private var repositories
-  @State private var section = AppsSection.installed
+  @Environment(AppNavigator.self) private var navigator
   @State private var model = AppsModel()
   @State private var isImporting = false
 
   private var service: DeviceService { store.service(for: device) }
+  private var showsDetailBeside: Bool { navigator.showsAppDetailBeside }
 
   var body: some View {
-    NavigationStack {
-      Group {
-        switch section {
-        case .installed:
-          InstalledAppsList(section: $section, device: device, model: model, service: service)
-        case .available:
-          RepositoryListView(section: $section, device: device, model: model, service: service)
+    ScreenStack(tab: .apps) {
+      ListDetailColumns(showsDetail: showsDetailBeside, listWidth: 380) {
+        list
+      } detail: {
+        // The last screen of the path that a narrower window pushes, so resizing keeps it open.
+        if let route = navigator.appsPath.last {
+          screen(for: route)
+            .id(route)
+        } else {
+          ContentUnavailableView(
+            "No App Selected", systemImage: "square.grid.2x2",
+            description: Text("Choose an app to see its details."))
         }
       }
+      .onDetailFitChange { navigator.showsAppDetailBeside = $0 }
+      .navigationDestination(for: Route.self) { screen(for: $0) }
       .navigationTitle("Apps")
-      .navigationDestination(for: AppsDestination.self) { destination in
-        switch destination {
-        case .repositories:
-          RepositoriesView(model: model, service: service)
-        case .app(let id, let catalogItem):
-          AppDetailView(appID: id, catalogItem: catalogItem, model: model, service: service)
-        }
+      .navigationBarTitleDisplayMode(showsDetailBeside ? .inline : .automatic)
+    }
+  }
+
+  @ViewBuilder
+  private func screen(for route: Route) -> some View {
+    switch route {
+    case .repositories:
+      RepositoriesView(model: model, service: service)
+    case .app(let id, let catalogItem):
+      AppDetailView(appID: id, catalogItem: catalogItem, model: model, service: service)
+    default: EmptyView()
+    }
+  }
+
+  private var list: some View {
+    @Bindable var navigator = navigator
+    return Group {
+      switch navigator.appsSection {
+      case .installed:
+        InstalledAppsList(
+          section: $navigator.appsSection, device: device, model: model, service: service)
+      case .available:
+        RepositoryListView(
+          section: $navigator.appsSection, device: device, model: model, service: service)
       }
-      .appMenu()
-      .toolbar {
-        ToolbarItemGroup(placement: .primaryAction) {
-          if section == .available {
-            NavigationLink(value: AppsDestination.repositories) {
-              Label("Repositories", systemImage: "server.rack")
-            }
+    }
+    .fileDrop("Install IPK", systemImage: "square.and.arrow.down") { urls in
+      for url in urls { install(url, isCopy: true) }
+    }
+    .appMenu()
+    .toolbar {
+      ToolbarItemGroup(placement: .primaryAction) {
+        if navigator.appsSection == .available {
+          AppsLink(destination: .repositories) {
+            Label("Repositories", systemImage: "server.rack")
           }
-          Button("Install IPK", systemImage: "square.and.arrow.down") { isImporting = true }
         }
+        Button("Install IPK", systemImage: "square.and.arrow.down") { isImporting = true }
       }
-      // In the background so it doesn't compete with the other tabs' file panels.
-      .background {
-        Color.clear.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
-          install(result)
-        }
+    }
+    // In the background so it doesn't compete with the other tabs' file panels.
+    .background {
+      Color.clear.fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
+        install(result)
       }
-      .task(id: repositories.enabledSources) {
-        let sources = repositories.enabledSources
-        guard model.installed.value == nil || model.sources != sources else { return }
-        model.sources = sources
-        await model.load(service: service)
+    }
+    .onScreenCommand(in: .apps) { command in
+      switch command {
+      case .installIPK: isImporting = true
+      case .refresh: Task { await model.load(service: service) }
+      case .uploadFiles, .newFolder, .newTerminal: return false
       }
+      return true
+    }
+    .task(id: repositories.enabledSources) {
+      let sources = repositories.enabledSources
+      guard model.installed.value == nil || model.sources != sources else { return }
+      model.sources = sources
+      await model.load(service: service)
     }
   }
 
@@ -68,24 +105,33 @@ struct AppsView: View {
       showOpenFailure(error)
       return
     }
-    guard operations.activity == nil else { return }
+    install(url, isCopy: false)
+  }
+
+  /// - Parameter isCopy: Whether the file is a temporary copy, to be removed afterwards.
+  private func install(_ url: URL, isCopy: Bool) {
     let service = service
     let model = model
     // Access starts here rather than in the operation, while the panel's grant is surely valid.
     let didAccess = url.startAccessingSecurityScopedResource()
-    operations.run("Installing \(url.lastPathComponent)") { progress in
-      let package = try await copyPackage(at: url, didAccess: didAccess)
+    // Different packages can share a file name, and one that's turned away would never be cleaned up.
+    operations.run(
+      "Installing \(url.lastPathComponent)", continuesInBackground: true, allowsRepeats: true
+    ) { progress in
+      let package = try await copyPackage(at: url)
       defer { TemporaryFiles.remove(package) }
       try Task.checkCancellation()
       try await service.install(fileAt: package, progress: progress)
       await model.load(service: service)
+    } cleanUp: {
+      if didAccess { url.stopAccessingSecurityScopedResource() }
+      if isCopy { TemporaryFiles.remove(url) }
     }
   }
 
   /// Copies the picked package, so the upload doesn't depend on access to the original. A file that
   /// can't be used gets its own alert, and ends the operation as cancelled so it shows no other.
-  private func copyPackage(at url: URL, didAccess: Bool) async throws -> URL {
-    defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+  private func copyPackage(at url: URL) async throws -> URL {
     let copy: URL?
     do {
       copy = try await IPKFile.temporaryCopy(of: url)
@@ -117,11 +163,54 @@ struct AppsView: View {
   }
 }
 
-/// Screens are pushed with values rather than destination views: in a regular width, a screen
-/// pushed with a destination view stays in place when another sidebar row is chosen.
-enum AppsDestination: Hashable {
-  case repositories
-  case app(id: String, catalogItem: RepositoryItem?)
+/// Opens a screen of the Apps tab: beside the list if there's room, and otherwise over it.
+struct AppsLink<Content: View>: View {
+  var destination: Route
+  @ViewBuilder var label: Content
+  @Environment(AppNavigator.self) private var navigator
+
+  var body: some View {
+    if navigator.showsAppDetailBeside {
+      Button { navigator.appsPath = [destination] } label: { label }
+    } else {
+      NavigationLink(value: destination) { label }
+    }
+  }
+}
+
+/// An app's row. Beside its details it's selected by the list, through its tag, instead of pushing.
+struct AppRowLink<Content: View>: View {
+  var destination: Route
+  @ViewBuilder var label: Content
+  @Environment(AppNavigator.self) private var navigator
+
+  var body: some View {
+    if navigator.showsAppDetailBeside {
+      label
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+    } else {
+      NavigationLink(value: destination) { label }
+    }
+  }
+}
+
+extension AppNavigator {
+  /// An app that isn't in the catalog has nothing left to show.
+  func closeDetails(ofUninstalledApp appID: String) {
+    appsPath.removeAll { $0 == .app(id: appID, catalogItem: nil) }
+  }
+
+  /// The app whose details are beside the list. `catalogItem` finds an app's entry in the catalog.
+  func selectedApp(catalogItem: @escaping (String) -> RepositoryItem?) -> Binding<String?> {
+    Binding {
+      if case .app(let id, _) = self.appsPath.last { return id }
+      return nil
+    } set: { id in
+      guard let id else { return }
+      self.appsPath = [.app(id: id, catalogItem: catalogItem(id))]
+    }
+  }
 }
 
 enum AppsSection: String, CaseIterable, Identifiable {
@@ -193,22 +282,29 @@ private struct InstalledAppsList: View {
 
   @Environment(OperationCenter.self) private var operations
   @Environment(AppSettings.self) private var settings
+  @Environment(AppNavigator.self) private var navigator
   @State private var appToRemove: InstalledApp?
 
   var body: some View {
-    List {
+    List(selection: navigator.showsAppDetailBeside ? navigator.selectedApp { model.updates[$0] } : nil) {
       AppsSectionPicker(section: $section)
       if let apps = model.installed.value {
         Section {
-          ForEach(apps) { row(for: $0) }
+          ForEach(apps) { app in
+            row(for: app)
+              .tag(app.id)
+              // Otherwise a row can stay the link it was before the details moved beside it.
+              .id("\(app.id) \(navigator.showsAppDetailBeside)")
+          }
         }
       }
     }
     .listSectionSpacing(.compact)
+    .readableWidth(isColumn: navigator.showsAppDetailBeside)
     .overlay { stateOverlay }
     .refreshable { await model.load(service: service) }
     .confirmationAlert(
-      { "Uninstall \($0.title)?" }, presenting: $appToRemove,
+      { "Uninstall \($0.name)?" }, presenting: $appToRemove,
       message: { app in
         app.id == InstalledApp.homebrewChannelID
           ? "You're about to remove Homebrew Channel. If the TV is rooted, you'll lose root immediately."
@@ -238,11 +334,11 @@ private struct InstalledAppsList: View {
   private func row(for app: InstalledApp) -> some View {
     let update = model.updates[app.id]
     let hasUpdate = update?.manifest?.hasUpdate(over: app.version) == true
-    return NavigationLink(value: AppsDestination.app(id: app.id, catalogItem: update)) {
+    return AppRowLink(destination: .app(id: app.id, catalogItem: update)) {
       HStack(spacing: 12) {
         RemoteAppIcon(path: app.iconPath, session: service.session)
         VStack(alignment: .leading, spacing: 2) {
-          Text(app.title).lineLimit(2)
+          Text(app.name).lineLimit(2)
           Text("\(app.version) · \(app.vendor ?? app.id)")
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -257,13 +353,13 @@ private struct InstalledAppsList: View {
         if hasUpdate, let manifest = update?.manifest {
           Button("Update", systemImage: "arrow.down") { installUpdate(manifest, of: app) }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderedProminent)
-            .accessibilityLabel("Update \(app.title)")
+            .prominentButton()
+            .accessibilityLabel("Update \(app.name)")
         } else {
           Button("Open", systemImage: "play.fill") { launch(app) }
             .labelStyle(.iconOnly)
             .buttonStyle(.bordered)
-            .accessibilityLabel("Open \(app.title)")
+            .accessibilityLabel("Open \(app.name)")
         }
       }
     }
@@ -291,7 +387,7 @@ private struct InstalledAppsList: View {
 
   private func launch(_ app: InstalledApp) {
     let service = service
-    operations.run("Opening \(app.title)") { _ in
+    operations.run("Opening \(app.name)", itemID: app.id) { _ in
       try await service.launch(appID: app.id)
     }
   }
@@ -299,7 +395,7 @@ private struct InstalledAppsList: View {
   private func installUpdate(_ manifest: PackageManifest, of app: InstalledApp) {
     let service = service
     let model = model
-    operations.run("Updating \(app.title)") { progress in
+    operations.run("Updating \(app.name)", itemID: app.id, continuesInBackground: true) { progress in
       try await service.install(manifest: manifest, progress: progress)
       await model.load(service: service)
     }
@@ -308,8 +404,10 @@ private struct InstalledAppsList: View {
   private func uninstall(_ app: InstalledApp) {
     let service = service
     let model = model
-    operations.run("Uninstalling \(app.title)") { _ in
+    let navigator = navigator
+    operations.run("Uninstalling \(app.name)", itemID: app.id) { _ in
       try await service.uninstall(appID: app.id)
+      navigator.closeDetails(ofUninstalledApp: app.id)
       await model.load(service: service)
     }
   }
@@ -325,7 +423,7 @@ struct RemoteAppIcon: View {
     let session = session
     CachedIcon(key: path.map { IconCache.key(device: session.device.id, path: $0) }, size: size) {
       guard let path else { throw DeviceError.invalidResponse }
-      return try await session.read(path)
+      return try await session.readIcon(path)
     }
   }
 }

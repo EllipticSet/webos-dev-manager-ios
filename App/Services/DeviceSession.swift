@@ -12,6 +12,15 @@ struct CommandOutput: Sendable {
   var errorText: String {
     String(decoding: stderr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
   }
+  var isUnanswered: Bool { status == 0 && stdout.isEmpty && stderr.isEmpty }
+
+  /// Throws when the command exited with a non-zero status.
+  func checked(_ command: String) throws -> CommandOutput {
+    guard status == 0 else {
+      throw DeviceError.commandFailed(command: command, status: status, message: errorText)
+    }
+    return self
+  }
 }
 
 /// One device's SSH connection. Short commands share a connection; long-running ones each get their own,
@@ -24,6 +33,7 @@ actor DeviceSession {
   private var connecting: Task<SSHClient, Error>?
   private var sftp: SFTPClient?
   private var sftpUnavailable = false
+  private var lastIconRead: Task<Data, Error>?
 
   /// How long a command may stay silent before the connection counts as dead.
   private static let commandSilenceLimit: Double = 60
@@ -148,17 +158,24 @@ actor DeviceSession {
     }
   }
 
+  /// Runs a command that only reads and always prints something, again if it comes back empty: when
+  /// many short commands arrive together, a TV's SSH server closes some of their channels unanswered,
+  /// which looks like a command that succeeded without output.
+  func executeRead(_ command: String) async throws -> CommandOutput {
+    var output = try await execute(command)
+    for attempt in 1...2 where output.isUnanswered {
+      try await Task.sleep(for: .milliseconds(100 * attempt))
+      output = try await execute(command)
+    }
+    return output
+  }
+
   /// Runs a command and throws when it exits with a non-zero status.
   @discardableResult
   func run(_ command: String, silenceLimit: Double = commandSilenceLimit) async throws
     -> CommandOutput
   {
-    let output = try await execute(command, silenceLimit: silenceLimit)
-    guard output.status == 0 else {
-      throw DeviceError.commandFailed(
-        command: command, status: output.status, message: output.errorText)
-    }
-    return output
+    try await execute(command, silenceLimit: silenceLimit).checked(command)
   }
 
   /// Streams the lines of a long-running command on its own connection.
@@ -295,7 +312,27 @@ actor DeviceSession {
   }
 
   func read(_ path: String) async throws -> Data {
-    try await run("cat \(path.shellQuoted)").stdout
+    let command = "cat \(path.shellQuoted)"
+    return try await executeRead(command).checked(command).stdout
+  }
+
+  /// Reads an icon, one at a time, because a list asks for many together and the TV would leave most
+  /// of them unanswered.
+  func readIcon(_ path: String) async throws -> Data {
+    let previous = lastIconRead
+    let task = Task {
+      _ = await previous?.result
+      try Task.checkCancellation()
+      let data = try await read(path)
+      guard !data.isEmpty else { throw DeviceError.invalidResponse }
+      return data
+    }
+    lastIconRead = task
+    return try await withTaskCancellationHandler {
+      try await task.value
+    } onCancel: {
+      task.cancel()
+    }
   }
 
   /// Reads a gzip-compressed file, decompressing it on the device.

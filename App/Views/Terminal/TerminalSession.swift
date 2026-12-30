@@ -35,6 +35,10 @@ final class TerminalSession: Identifiable {
     self.title = title
     self.service = service
     view = TerminalView(frame: CGRect(x: 0, y: 0, width: 400, height: 500))
+    // Explicit, as the view replaces its own background with a layer that its margins don't share.
+    view.nativeBackgroundColor = .black
+    view.nativeForegroundColor = UIColor(white: 0.92, alpha: 1)
+    if let keys = view.inputAccessoryView { FoldedTerminalKeys.add(to: keys) }
     view.terminalDelegate = bridge
     bridge.session = self
     start()

@@ -21,10 +21,11 @@ struct DeviceService: Sendable {
     let system = try await luna.call(
       "luna://com.webos.service.tv.systemproperty/getSystemInfo",
       parameters: ["keys": ["firmwareVersion", "modelName", "sdkVersion", "otaId"]],
-      falseAsError: false)
+      falseAsError: false, isRead: true)
     let os = try? await luna.call(
       "luna://com.palm.systemservice/osInfo/query",
-      parameters: ["parameters": ["device_name", "webos_manufacturing_version", "webos_release"]])
+      parameters: ["parameters": ["device_name", "webos_manufacturing_version", "webos_release"]],
+      isRead: true)
 
     var details = DeviceDetails(
       modelName: system["modelName"] as? String,
@@ -34,7 +35,7 @@ struct DeviceService: Sendable {
       socName: os?["device_name"] as? String
     )
     if details.otaID == nil,
-      let response = try? await luna.call("luna://com.webos.service.sdx/getDeviceUuid"),
+      let response = try? await luna.call("luna://com.webos.service.sdx/getDeviceUuid", isRead: true),
       let billing = response["billingId"] as? String
     {
       details.otaID = URLComponents(string: "?" + billing)?.queryItems?
@@ -50,11 +51,12 @@ struct DeviceService: Sendable {
   }
 
   func storage(mountPoint: String = "/media/developer") async throws -> StorageInfo? {
-    StorageInfo.parse(df: try await session.run("df \(mountPoint.shellQuoted)").text)
+    let command = "df \(mountPoint.shellQuoted)"
+    return StorageInfo.parse(df: try await session.executeRead(command).checked(command).text)
   }
 
   func homebrewConfiguration() async throws -> HomebrewConfiguration {
-    let response = try await luna.call("luna://org.webosbrew.hbchannel.service/getConfiguration")
+    let response = try await luna.call("luna://org.webosbrew.hbchannel.service/getConfiguration", isRead: true)
     return HomebrewConfiguration(
       root: response["root"] as? Bool,
       telnetDisabled: response["telnetDisabled"] as? Bool,
@@ -146,13 +148,13 @@ struct DeviceService: Sendable {
   func installedApps() async throws -> [InstalledApp] {
     let response: LunaResponse
     do {
-      response = try await luna.call("luna://com.webos.applicationManager/dev/listApps")
+      response = try await luna.call("luna://com.webos.applicationManager/dev/listApps", isRead: true)
     } catch DeviceError.lunaUnknownMethod {
-      response = try await luna.call("luna://com.webos.applicationManager/listApps", isPublic: false)
+      response = try await luna.call("luna://com.webos.applicationManager/listApps", isPublic: false, isRead: true)
     }
     let data = try JSONSerialization.data(withJSONObject: response["apps"] ?? [])
     return try JSONDecoder().decode([InstalledApp].self, from: data)
-      .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+      .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
   }
 
   func launch(appID: String, parameters: [String: Any]? = nil) async throws {

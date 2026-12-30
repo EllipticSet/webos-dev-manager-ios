@@ -1,27 +1,23 @@
 import SwiftUI
 
-private enum InfoDestination: Hashable {
-  case rootSettings
-}
-
 struct InfoView: View {
   var device: Device
 
   @Environment(DeviceStore.self) private var store
   @Environment(OperationCenter.self) private var operations
+  @Environment(AppNavigator.self) private var navigator
   @State private var details: LoadState<DeviceDetails> = .loading
   @State private var storage: StorageInfo?
   @State private var devMode: DevModeStatus?
-  @State private var homebrewApp: InstalledApp?
+  @State private var homebrewApp: LoadState<InstalledApp?> = .loading
   @State private var homebrewConfig: HomebrewConfiguration?
   @State private var homebrewRelease: RepositoryItem?
-  @State private var screenshot: ScreenshotImage?
   @State private var renewalScript: RenewalScriptFile?
 
   private var service: DeviceService { store.service(for: device) }
 
   var body: some View {
-    NavigationStack {
+    ScreenStack(tab: .info) {
       Group {
         switch details {
         case .loading:
@@ -35,12 +31,16 @@ struct InfoView: View {
       }
       .navigationTitle("Info")
       .appMenu()
-      .task { if details.value == nil { await load() } }
-      .sheet(item: $screenshot) { ScreenshotView(screenshot: $0) }
-      .sheet(item: $renewalScript) { RenewalScriptView(script: $0) }
+      .task { if details.value == nil || homebrewApp.value == nil { await load() } }
+      .onScreenCommand(in: .info) { command in
+        guard command == .refresh else { return false }
+        Task { await load() }
+        return true
+      }
+      .sheet(item: $renewalScript) { RenewalScriptView(script: $0).holdsResults() }
       // Pushed with a value, like the other tabs' screens, so that it doesn't stay in place when
       // another sidebar row is chosen.
-      .navigationDestination(for: InfoDestination.self) { _ in
+      .navigationDestination(for: Route.self) { _ in
         HomebrewSettingsView(device: device, service: service)
       }
     }
@@ -99,6 +99,7 @@ struct InfoView: View {
         }
       }
     }
+    .readableWidth()
     .refreshable { await load() }
   }
 
@@ -119,11 +120,16 @@ struct InfoView: View {
   @ViewBuilder
   private var homebrewSection: some View {
     Section("Homebrew Channel") {
-      if let homebrewApp {
+      switch homebrewApp {
+      case .loading:
+        DetailRow(title: "Status", value: String(localized: "Checking…"))
+      case .failed:
+        DetailRow(title: "Status", value: String(localized: "Unavailable"))
+      case .loaded(let homebrewApp?):
         DetailRow(title: "Version", value: homebrewApp.version)
         if let root = homebrewConfig?.root {
           DetailRow(title: "Root", value: root ? String(localized: "Active") : String(localized: "Inactive"))
-          NavigationLink(value: InfoDestination.rootSettings) {
+          NavigationLink(value: Route.rootSettings) {
             Label("Root Settings", systemImage: "slider.horizontal.3")
           }
         }
@@ -132,7 +138,7 @@ struct InfoView: View {
             installHomebrew(manifest)
           }
         }
-      } else {
+      case .loaded(nil):
         DetailRow(title: "Status", value: String(localized: "Not Installed"))
         if let manifest = homebrewRelease?.manifest {
           Button("Install Homebrew Channel", systemImage: "square.and.arrow.down") {
@@ -171,8 +177,14 @@ struct InfoView: View {
   }
 
   private func loadHomebrew() async {
-    homebrewApp = (try? await service.installedApps())?
-      .first { $0.id == InstalledApp.homebrewChannelID }
+    do {
+      let apps = try await service.installedApps()
+      homebrewApp = .loaded(apps.first { $0.id == InstalledApp.homebrewChannelID })
+    } catch is CancellationError {
+      return
+    } catch {
+      homebrewApp = .failed(DeviceError.message(for: error))
+    }
     homebrewConfig = try? await service.homebrewConfiguration()
     homebrewRelease = try? await RepositoryClient().latest(appID: InstalledApp.homebrewChannelID)
   }
@@ -195,13 +207,13 @@ struct InfoView: View {
     let service = service
     operations.run("Taking Screenshot") { _ in
       let data = try await service.screenshot(method: method)
-      screenshot = try ScreenshotImage(data: data)
+      navigator.present(.screenshot(try ScreenshotImage(data: data)))
     }
   }
 
   private func installHomebrew(_ manifest: PackageManifest) {
     let service = service
-    operations.run("Installing Homebrew Channel") { progress in
+    operations.run("Installing Homebrew Channel", continuesInBackground: true) { progress in
       try await service.install(manifest: manifest, progress: progress)
       await loadHomebrew()
     }
@@ -218,7 +230,7 @@ struct ScreenshotImage: Identifiable {
   }
 }
 
-private struct ScreenshotView: View {
+struct ScreenshotView: View {
   var screenshot: ScreenshotImage
   @Environment(\.dismiss) private var dismiss
 
@@ -233,7 +245,7 @@ private struct ScreenshotView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .confirmationAction) {
-            Button("Done", role: .confirm) { dismiss() }
+            Button("Done", systemImage: "checkmark", role: .confirm) { dismiss() }
           }
           ToolbarItem(placement: .primaryAction) {
             let image = Image(uiImage: screenshot.image)
@@ -286,7 +298,7 @@ private struct RenewalScriptView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
-          Button("Done", role: .confirm) { dismiss() }
+          Button("Done", systemImage: "checkmark", role: .confirm) { dismiss() }
         }
         ToolbarItem(placement: .primaryAction) {
           if let fileURL {

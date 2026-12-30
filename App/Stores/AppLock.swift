@@ -3,6 +3,7 @@ import Foundation
 import LocalAuthentication
 import Observation
 import Security
+import UIKit
 
 /// A salted PBKDF2 hash; the passcode itself is never stored.
 struct PasscodeRecord: Codable, Equatable {
@@ -82,6 +83,19 @@ final class AppLock {
     failedAttempts = UserDefaults.standard.integer(forKey: Self.attemptsKey)
     lockedUntil = UserDefaults.standard.object(forKey: Self.lockoutKey) as? Date
     syncLockout()
+    // The app as a whole, rather than its scenes: closing or hiding one of several windows isn't
+    // leaving the app. The lock lasts as long as the app, so the observers are never removed.
+    let center = NotificationCenter.default
+    center.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { self?.didEnterBackground() }
+    }
+    center.addObserver(
+      forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { self?.didBecomeActive() }
+    }
   }
 
   /// The Keychain outlives the app, unlike UserDefaults. After a reinstall, an old passcode would
@@ -204,9 +218,24 @@ final class AppLock {
     let data = try JSONEncoder().encode(PasscodeRecord(passcode: passcode))
     try KeychainStore.save(
       DeviceSecrets(privateKey: data.base64EncodedString()), for: KeychainStore.passcodeRecordID)
+    let isNew = !hasPasscode
     hasPasscode = true
     failedAttempts = 0
     setLockout(nil)
+    if isNew { refreshHiddenWindows() }
+  }
+
+  /// The app switcher still has pictures of the hidden windows from before there was a passcode, so
+  /// new ones are asked for, with the content covered. iOS decides whether and when to take them: a
+  /// window not opened since the app started can keep its old picture until it is.
+  private func refreshHiddenWindows() {
+    let app = UIApplication.shared
+    for session in app.openSessions {
+      let state = session.scene?.activationState
+      if state != .foregroundActive, state != .foregroundInactive {
+        app.requestSceneSessionRefresh(session)
+      }
+    }
   }
 
   func removePasscode() {

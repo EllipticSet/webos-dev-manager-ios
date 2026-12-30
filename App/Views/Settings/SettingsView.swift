@@ -12,7 +12,7 @@ struct SettingsView: View {
   var body: some View {
     @Bindable var settings = settings
     @Bindable var lock = lock
-    NavigationStack {
+    ScreenStack(tab: .settings) {
       Form {
         Section {
           LazyVGrid(columns: [GridItem(.adaptive(minimum: 52))], spacing: 14) {
@@ -26,6 +26,14 @@ struct SettingsView: View {
           Text("Accent Color")
         } footer: {
           Text("Colors the app's buttons and icons. Very light or dark colors can be hard to read.")
+        }
+
+        Section("Terminal") {
+          Stepper(
+            value: $settings.terminalFontSize, in: AppSettings.terminalFontSizes, step: 1
+          ) {
+            LabeledContent("Text Size", value: settings.terminalFontSize.formatted())
+          }
         }
 
         Section {
@@ -52,9 +60,13 @@ struct SettingsView: View {
             IconCache.clear()
             cacheSize = Self.cacheSize()
           } label: {
-            LabeledContent(
-              "Clear Cache",
-              value: cacheSize.formatted(.byteCount(style: .file)))
+            LabeledContent {
+              Text(cacheSize.formatted(.byteCount(style: .file)))
+            } label: {
+              // The row doesn't dim by itself when there's nothing to clear.
+              Text("Clear Cache")
+                .foregroundStyle(cacheSize == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+            }
           }
           .disabled(cacheSize == 0)
         } header: {
@@ -64,16 +76,17 @@ struct SettingsView: View {
         }
       }
       .onAppear { cacheSize = Self.cacheSize() }
+      .readableWidth()
       .navigationTitle("Settings")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         if isPresentedAsSheet {
           ToolbarItem(placement: .confirmationAction) {
-            Button("Done", role: .confirm) { dismiss() }
+            Button("Done", systemImage: "checkmark", role: .confirm) { dismiss() }
           }
         }
       }
-      .sheet(item: $passcodePurpose) { PasscodeSheet(purpose: $0).tint(settings.accent) }
+      .sheet(item: $passcodePurpose) { PasscodeSheet(purpose: $0).tint(settings.accent).holdsResults() }
     }
   }
 
@@ -103,7 +116,7 @@ struct SettingsView: View {
           if isSelected {
             Image(systemName: "checkmark")
               .font(.headline)
-              .foregroundStyle(.white)
+              .foregroundStyle(AppSettings.label(on: settings.color(for: choice)))
           }
         }
         .frame(minWidth: 44, minHeight: 44)

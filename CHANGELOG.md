@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.6.0
+
+### Added
+- **Russian**: the whole app is available in Russian, including error messages, Developer Mode setup and the permission prompts. It follows the language set on the device, or the one chosen for Dev Manager in Settings › Apps. App names and descriptions from repositories, and messages from the TV, stay as their source provides them. Thanks to the webOS Forums community for asking for it.
+- Dev Manager is now an iPad app: it fills the display in every orientation, with the TV's screens, Certificates and Settings in a sidebar, open in portrait too. In a narrow window it uses the same tab bar as on iPhone.
+- The passcode can be typed on a hardware keyboard.
+- **Several windows** on iPad and iPhone Duo, each with its own TV, screen, terminals and operations. Open one with New Window in the menu at the top of the sidebar or in the top-left menu, or touch and hold a TV in Manage TVs and choose Open in New Window. The passcode locks and unlocks all of them together, and the ones you're not using stay covered in the app switcher.
+- **Menu bar and keyboard shortcuts** on iPad: ⌘1–5 for the TV's screens, ⌘T for a new terminal, ⌘R to refresh Apps, Files and Info, ⌘O to install an IPK, ⇧⌘U to upload, ⇧⌘N for a new folder, and ⌘+ and ⌘− for the size of the terminal's text.
+- **Drag and drop**: drop IPKs on Apps to install them and files on Files to upload them to the open folder, or drag a file from Files to another app.
+- A TV can be added by its hostname, such as lgwebostv.local, as well as by its IP address. If the name can't be found on the network, the message says so. In a pasted link, only the address is kept.
+- With more than one TV, switch between them from the top of the sidebar or from the top-left menu.
+- Terminal's text size can be changed in Settings, and is larger to begin with.
+- In a wide window, Apps shows an app's details beside the list, and Files those of a file.
+- With iPhone Duo held like a book, Apps, Files and Terminal use one half for the list and the other for its contents, and the keys above Terminal's keyboard stay off the fold.
+- Remove TV at the bottom of a TV's settings. TVs, certificates and crash reports can also be removed by touching and holding them.
+- When a TV's identity has changed, the message has a button that opens that TV's settings.
+
+### Changed
+- Installations, transfers and other operations no longer block the app. Their progress shows at the bottom of the screen, and those started meanwhile wait for their turn, also when another window is working on the same TV. If one is for another TV than the one on screen, its name is shown too.
+- What an operation ends with, such as a downloaded file, a screenshot or an error, appears also if you've moved to another screen, and waits for an open sheet to close.
+- Sending a certificate to a TV shows its progress at the bottom of the certificate's page instead of covering it.
+- iOS can let installations, uploads and downloads finish after you leave the app, with their progress in a Live Activity.
+- Resizing the window, or opening and closing iPhone Duo, keeps the folder, app or page you were on, and changes to a TV that you haven't saved.
+- Choosing another TV no longer closes the terminals open on the previous one.
+- Terminal has a smaller title and no light bands at its sides, and shows Hide Keyboard only while the keyboard is open.
+- In light mode, the accent colors other than LG Red are darker so that text in them, and on them, is easier to read. Buttons in a light color, such as the accent colors in dark mode, have black labels.
+- Lists and forms no longer stretch across a wide window.
+- The app opens without waiting on the logo.
+- After you close the app from the app switcher, it starts from Apps. If you only leave it, it comes back to the screen you were on.
+- Cancel, Save and Done are symbols, as in the system's apps. Upload no longer uses the Share symbol, About has its own, and the icons of buttons that delete something are red. Clear Cache is dimmed when there's nothing to clear.
+- On iPad, messages that mention the device say iPad instead of iPhone.
+- The project's tests also check the Russian strings, and the ones that change with a number or the device.
+
+### Fixed
+- On iPad, choosing another screen in the sidebar while editing a TV no longer leaves the TV's settings on screen.
+- In a narrow window, Terminal's last lines are no longer hidden behind the tab bar.
+- In Apps, an installed app without a title shows its ID instead of an empty name.
+- In Apps, installed apps no longer show a placeholder instead of their icon when many icons load at once.
+- Info no longer leaves out details, such as the storage, or shows Homebrew Channel as not installed when the TV leaves a request unanswered. The app asks again, and if there's still no answer, the status is Unavailable.
+
 ## 1.5.3
 
 ### Changed
