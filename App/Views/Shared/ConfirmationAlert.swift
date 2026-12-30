@@ -7,12 +7,13 @@ extension View {
   func confirmationAlert<Item>(
     _ title: @escaping (Item) -> LocalizedStringResource, presenting item: Binding<Item?>,
     message: @escaping (Item) -> LocalizedStringResource? = { _ in nil }, actionTitle: LocalizedStringResource,
-    role: ButtonRole? = nil, action: @escaping (Item) -> Void
+    role: ButtonRole? = nil, action: @escaping (Item) -> Void,
+    onCancel: @escaping (Item) -> Void = { _ in }
   ) -> some View {
     modifier(
       ConfirmationAlertModifier(
         item: item, title: title, message: message, actionTitle: actionTitle, role: role,
-        action: action))
+        action: action, onCancel: onCancel))
   }
 
   func confirmationAlert(
@@ -48,6 +49,7 @@ private struct ConfirmationAlertModifier<Item>: ViewModifier {
   var actionTitle: LocalizedStringResource?
   var role: ButtonRole?
   var action: (Item) -> Void
+  var onCancel: (Item) -> Void = { _ in }
 
   @Environment(\.isPartiallyFolded) private var isPartiallyFolded
   @Environment(AppSettings.self) private var settings
@@ -62,7 +64,7 @@ private struct ConfirmationAlertModifier<Item>: ViewModifier {
       ) { shown in
         if let actionTitle {
           Button(role: role) { action(shown) } label: { Text(actionTitle) }
-          Button("Cancel", role: .cancel) {}
+          Button("Cancel", role: .cancel) { onCancel(shown) }
         } else {
           Button("OK", role: .cancel) {}
         }
@@ -90,7 +92,7 @@ private struct ConfirmationAlertModifier<Item>: ViewModifier {
       ) { confirmed in
         window.hide()
         self.item = nil
-        if confirmed { action(item) }
+        if confirmed { action(item) } else { onCancel(item) }
       }
       .tint(settings.accent))
   }

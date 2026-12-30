@@ -114,7 +114,10 @@ struct AppsView: View {
     let model = model
     // Access starts here rather than in the operation, while the panel's grant is surely valid.
     let didAccess = url.startAccessingSecurityScopedResource()
-    operations.run("Installing \(url.lastPathComponent)", continuesInBackground: true) { progress in
+    // Different packages can share a file name, and one that's turned away would never be cleaned up.
+    operations.run(
+      "Installing \(url.lastPathComponent)", continuesInBackground: true, allowsRepeats: true
+    ) { progress in
       defer { if isCopy { TemporaryFiles.remove(url) } }
       let package = try await copyPackage(at: url, didAccess: didAccess)
       defer { TemporaryFiles.remove(package) }

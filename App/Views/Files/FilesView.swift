@@ -111,7 +111,11 @@ struct DirectoryView: View {
         replaceTitle, presenting: confirmation(of: $uploadsToConfirm),
         message: { _ in "Files with the same name in this folder will be overwritten." },
         actionTitle: "Replace", role: .destructive
-      ) { startUpload($0) }
+      ) {
+        startUpload($0)
+      } onCancel: {
+        removeDroppedCopies($0)
+      }
       .alert("New Folder", isPresented: $isCreatingFolder) {
         TextField("Name", text: $newFolderName)
         Button("Create") { createFolder() }
@@ -378,8 +382,7 @@ struct DirectoryView: View {
     operations.run("Uploading to TV", continuesInBackground: true, allowsRepeats: true) { progress in
       defer {
         accessed.forEach { $0.stopAccessingSecurityScopedResource() }
-        // Only those dropped here, which are copies.
-        urls.filter(TemporaryFiles.contains).forEach(TemporaryFiles.remove)
+        removeDroppedCopies(urls)
       }
       for url in urls {
         let name = url.lastPathComponent
@@ -389,6 +392,11 @@ struct DirectoryView: View {
       }
       await load()
     }
+  }
+
+  /// Only files dropped here are copies. Those from the file panel are the originals.
+  private func removeDroppedCopies(_ urls: [URL]) {
+    urls.filter(TemporaryFiles.contains).forEach(TemporaryFiles.remove)
   }
 
   private func createFolder() {
