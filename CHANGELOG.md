@@ -36,6 +36,7 @@
 ### Fixed
 - On iPad, choosing another screen in the sidebar while editing a TV no longer leaves the TV's settings on screen.
 - In a narrow window, Terminal's last lines are no longer hidden behind the tab bar.
+- In Apps, an installed app without a title shows its ID instead of an empty name.
 - In Apps, installed apps no longer show a placeholder instead of their icon when many icons load at once.
 - Info no longer leaves out details, such as the storage, or shows Homebrew Channel as not installed when the TV leaves a request unanswered. The app asks again, and if there's still no answer, the status is Unavailable.
 
