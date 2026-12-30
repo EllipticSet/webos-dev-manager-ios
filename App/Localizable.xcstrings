@@ -7366,6 +7366,22 @@
         }
       }
     },
+    "Waiting for another operation on the same TV…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di un'altra operazione sulla stessa TV…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидание другой операции на том же телевизоре…"
+          }
+        }
+      }
+    },
     "Waiting for calls…": {
       "localizations": {
         "it": {

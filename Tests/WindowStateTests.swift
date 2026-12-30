@@ -61,6 +61,39 @@ struct OperationCenterTests {
     #expect(center.failure == nil)
   }
 
+  @Test func windowsTakeTurnsOnTheSameTV() async throws {
+    let turns = DeviceTurns()
+    let tv = DeviceSetupMode.rooted.makeDevice()
+    let windows = (0..<3).map { _ in OperationCenter(turns: turns) }
+    windows.forEach { $0.device = tv }
+    let other = OperationCenter(turns: turns)
+    other.device = DeviceSetupMode.rooted.makeDevice()
+    var log: [String] = []
+    var isUploadAllowedToEnd = false
+    windows[0].run("Upload") { _ in
+      log.append("upload starts")
+      while !isUploadAllowedToEnd { try await Task.sleep(for: .milliseconds(5)) }
+      log.append("upload ends")
+    }
+    try await waitUntil { log == ["upload starts"] }
+    windows[1].run("Canceled") { _ in log.append("canceled") }
+    try await waitUntil { windows[1].activity?.status.isEmpty == false }
+    windows[2].run("Delete") { _ in log.append("delete") }
+    try await waitUntil { windows[2].activity?.status.isEmpty == false }
+    // Another TV doesn't wait, and canceling the first in line doesn't hold up the next.
+    other.run("Other TV") { _ in log.append("other TV") }
+    try await waitUntil { other.activity == nil }
+    windows[1].cancel()
+    try await waitUntil { windows[1].activity == nil }
+    #expect(windows[1].failure == nil)
+    isUploadAllowedToEnd = true
+    try await waitUntil { windows[2].activity == nil }
+    #expect(log == ["upload starts", "other TV", "upload ends", "delete"])
+    // The TV is free again.
+    windows[1].run("Again") { _ in log.append("again") }
+    try await waitUntil { log.last == "again" }
+  }
+
   @Test func aFailureWaitsForThePreviousOneToBeDismissed() {
     let center = OperationCenter()
     center.failure = .init(title: "A", message: "")

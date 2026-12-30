@@ -18,7 +18,7 @@
 - When a TV's identity has changed, the message has a button that opens that TV's settings.
 
 ### Changed
-- Installations, transfers and other operations no longer block the app. Their progress shows at the bottom of the screen, and those started meanwhile wait for their turn. If one is for another TV than the one on screen, its name is shown too.
+- Installations, transfers and other operations no longer block the app. Their progress shows at the bottom of the screen, and those started meanwhile wait for their turn, also when another window is working on the same TV. If one is for another TV than the one on screen, its name is shown too.
 - What an operation ends with, such as a downloaded file, a screenshot or an error, appears also if you've moved to another screen, and waits for an open sheet to close.
 - Sending a certificate to a TV shows its progress at the bottom of the certificate's page instead of covering it.
 - iOS can let installations, uploads and downloads finish after you leave the app, with their progress in a Live Activity.

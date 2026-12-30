@@ -3,7 +3,8 @@ import Observation
 import UIKit
 
 /// Runs one window's long operations one after the other, and shows their progress and failures.
-/// The app stays usable meanwhile, so an operation started during another waits for its turn.
+/// The app stays usable meanwhile, so an operation started during another waits for its turn, also
+/// when the other is on the same TV in another window.
 @MainActor
 @Observable
 final class OperationCenter {
@@ -37,6 +38,11 @@ final class OperationCenter {
   private var waitingFailures: [Failure] = []
   private var task: Task<Void, Never>?
   private var interruption: String?
+  private let turns: DeviceTurns
+
+  init(turns: DeviceTurns? = nil) {
+    self.turns = turns ?? .shared
+  }
 
   typealias Progress = @Sendable (Double?, String) -> Void
 
@@ -93,6 +99,26 @@ final class OperationCenter {
     self.activity = activity
     interruption = nil
 
+    task = Task {
+      do {
+        if let device = next.device {
+          try await turns.begin(on: device.id) {
+            self.activity?.status = String(localized: "Waiting for another operation on the same TV…")
+          }
+          self.activity?.status = ""
+        }
+        await perform(next, id: id)
+        if let device = next.device { turns.end(on: device.id) }
+      } catch {
+        // Canceled while waiting, so there's nothing to report or to hand over.
+      }
+      self.activity = nil
+      startNext()
+    }
+  }
+
+  private func perform(_ next: Pending, id: Activity.ID) async {
+    guard !Task.isCancelled else { return }
     // iOS only grants a short time, so an operation it can't finish fails with a clear reason.
     let background = BackgroundTime()
     background.begin { [weak self] in
@@ -108,31 +134,27 @@ final class OperationCenter {
         })
     }
 
-    task = Task {
-      let progress: Progress = { fraction, status in
-        Task { @MainActor in
-          guard self.activity?.id == id else { return }
-          self.activity?.fraction = fraction
-          self.activity?.status = status
-          continued?.update(fraction: fraction, status: status)
-        }
+    let progress: Progress = { [continued] fraction, status in
+      Task { @MainActor in
+        guard self.activity?.id == id else { return }
+        self.activity?.fraction = fraction
+        self.activity?.status = status
+        continued?.update(fraction: fraction, status: status)
       }
-      var succeeded = false
-      do {
-        try await next.operation(progress)
-        succeeded = true
-      } catch {
-        if let interruption {
-          failure = Failure(title: next.title, message: interruption)
-        } else if !(error is CancellationError), !Task.isCancelled {
-          failure = Failure(title: next.title, message: DeviceError.message(for: error))
-        }
-      }
-      continued?.finish(success: succeeded)
-      background.end()
-      self.activity = nil
-      startNext()
     }
+    var succeeded = false
+    do {
+      try await next.operation(progress)
+      succeeded = true
+    } catch {
+      if let interruption {
+        failure = Failure(title: next.title, message: interruption)
+      } else if !(error is CancellationError), !Task.isCancelled {
+        failure = Failure(title: next.title, message: DeviceError.message(for: error))
+      }
+    }
+    continued?.finish(success: succeeded)
+    background.end()
   }
 
   private func interrupt(_ reason: String) {
