@@ -24,7 +24,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-ipa
+  # Builds on the self-hosted Mac don't wait behind one that waits for a GitHub runner.
+  group: build-ipa-${{ inputs.runner || 'github' }}
   cancel-in-progress: false
 
 env:
