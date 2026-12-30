@@ -386,7 +386,7 @@ private struct InstalledAppsList: View {
 
   private func launch(_ app: InstalledApp) {
     let service = service
-    operations.run("Opening \(app.name)") { _ in
+    operations.run("Opening \(app.name)", itemID: app.id) { _ in
       try await service.launch(appID: app.id)
     }
   }
@@ -394,7 +394,7 @@ private struct InstalledAppsList: View {
   private func installUpdate(_ manifest: PackageManifest, of app: InstalledApp) {
     let service = service
     let model = model
-    operations.run("Updating \(app.name)", continuesInBackground: true) { progress in
+    operations.run("Updating \(app.name)", itemID: app.id, continuesInBackground: true) { progress in
       try await service.install(manifest: manifest, progress: progress)
       await model.load(service: service)
     }
@@ -404,7 +404,7 @@ private struct InstalledAppsList: View {
     let service = service
     let model = model
     let navigator = navigator
-    operations.run("Uninstalling \(app.name)") { _ in
+    operations.run("Uninstalling \(app.name)", itemID: app.id) { _ in
       try await service.uninstall(appID: app.id)
       navigator.closeDetails(ofUninstalledApp: app.id)
       await model.load(service: service)

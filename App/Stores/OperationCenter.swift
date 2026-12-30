@@ -13,6 +13,8 @@ final class OperationCenter {
     var title: String
     /// The TV it's for, which may not be the one the window shows anymore.
     var device: Device?
+    /// What it works on, such as an app's ID, since different items can have the same name.
+    var itemID: String?
     var status: String = ""
     var fraction: Double?
   }
@@ -25,6 +27,7 @@ final class OperationCenter {
 
   private struct Pending {
     var title: String
+    var itemID: String?
     var device: Device?
     var continuesInBackground: Bool
     var operation: (@escaping Progress) async throws -> Void
@@ -67,22 +70,27 @@ final class OperationCenter {
   }
 
   /// - Parameters:
+  ///   - itemID: Identifies the item named in the title, if others can have the same name.
   ///   - continuesInBackground: Whether it's long enough to ask iOS to let it finish after the app
   ///     leaves the screen.
-  ///   - allowsRepeats: Whether it can wait behind another with the same title and TV. Otherwise a second
+  ///   - allowsRepeats: Whether it can wait behind another with the same title, item and TV. Otherwise a second
   ///     tap on the same button does nothing.
   func run(
-    _ title: LocalizedStringResource, continuesInBackground: Bool = false,
+    _ title: LocalizedStringResource, itemID: String? = nil, continuesInBackground: Bool = false,
     allowsRepeats: Bool = false,
     operation: @escaping (@escaping Progress) async throws -> Void
   ) {
     let title = String(localized: title)
-    let isRunning = activity?.title == title && activity?.device?.id == device?.id
-    let isWaiting = pending.contains { $0.title == title && $0.device?.id == device?.id }
+    let isRunning = activity.map {
+      $0.title == title && $0.itemID == itemID && $0.device?.id == device?.id
+    } ?? false
+    let isWaiting = pending.contains {
+      $0.title == title && $0.itemID == itemID && $0.device?.id == device?.id
+    }
     guard allowsRepeats || !(isRunning || isWaiting) else { return }
     pending.append(
       Pending(
-        title: title, device: device, continuesInBackground: continuesInBackground,
+        title: title, itemID: itemID, device: device, continuesInBackground: continuesInBackground,
         operation: operation))
     startNext()
   }
@@ -94,7 +102,7 @@ final class OperationCenter {
   private func startNext() {
     guard activity == nil, !pending.isEmpty else { return }
     let next = pending.removeFirst()
-    let activity = Activity(title: next.title, device: next.device)
+    let activity = Activity(title: next.title, device: next.device, itemID: next.itemID)
     let id = activity.id
     self.activity = activity
     interruption = nil

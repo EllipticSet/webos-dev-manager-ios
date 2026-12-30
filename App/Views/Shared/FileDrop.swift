@@ -94,9 +94,13 @@ extension RemoteFile {
       let task = Task {
         do {
           let url = try await download()
+          defer { TemporaryFiles.remove(url) }
+          try Task.checkCancellation()
           completion(url, false, nil)
-          TemporaryFiles.remove(url)
           progress.completedUnitCount = 1
+          // The other app may still be reading the file after this returns. Canceling ends the wait,
+          // and if the app is closed first, the file is removed at the next launch.
+          try? await Task.sleep(for: .seconds(5 * 60))
         } catch {
           completion(nil, false, error)
         }

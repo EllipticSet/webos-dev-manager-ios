@@ -38,6 +38,20 @@ struct OperationCenterTests {
     #expect(count == 2)
   }
 
+  @Test func itemsWithTheSameNameDoNotReplaceEachOther() async throws {
+    let center = OperationCenter()
+    var log: [String] = []
+    for id in ["a", "a", "b", "b"] {
+      center.run("Uninstall", itemID: id) { _ in
+        try await Task.sleep(for: .milliseconds(10))
+        log.append(id)
+      }
+    }
+    #expect(center.pendingCount == 1)
+    try await waitUntil { center.activity == nil }
+    #expect(log == ["a", "b"])
+  }
+
   @Test func theSameOperationCanRunOnTwoTVs() async throws {
     let center = OperationCenter()
     var count = 0

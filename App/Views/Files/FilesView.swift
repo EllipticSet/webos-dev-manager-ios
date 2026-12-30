@@ -333,7 +333,7 @@ struct DirectoryView: View {
   private func open(_ file: RemoteFile) {
     let session = session
     let navigator = navigator
-    operations.run("Opening \(file.name)") { progress in
+    operations.run("Opening \(file.name)", itemID: file.path) { progress in
       navigator.present(.preview(try await Self.fetch(file, session: session, progress: progress)))
     }
   }

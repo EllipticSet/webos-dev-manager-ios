@@ -2,11 +2,19 @@ import Foundation
 
 /// A TV's address as people type it: an IP address, or a hostname such as `lgwebostv.local`.
 enum TVAddress {
-  /// Leaves only the host of a pasted link, and drops the dot that can end a full hostname.
+  /// Leaves only the host of a pasted link, without its port or user, and drops the dot that can end a full hostname.
   static func normalized(_ text: String) -> String {
     var host = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if let scheme = host.range(of: "://") { host = String(host[scheme.upperBound...]) }
-    if let slash = host.firstIndex(of: "/") { host = String(host[..<slash]) }
+    if let end = host.firstIndex(where: { "/?#".contains($0) }) { host = String(host[..<end]) }
+    if let user = host.lastIndex(of: "@") { host = String(host[host.index(after: user)...]) }
+    if host.hasPrefix("["), let bracket = host.firstIndex(of: "]") {
+      // How links write an IPv6 address.
+      host = String(host[host.index(after: host.startIndex)..<bracket])
+    } else if let colon = host.firstIndex(of: ":"), colon == host.lastIndex(of: ":") {
+      // More than one colon is an IPv6 address instead.
+      host = String(host[..<colon])
+    }
     if host.count > 1, host.hasSuffix(".") { host.removeLast() }
     return host
   }
