@@ -2,13 +2,16 @@ import Foundation
 import Observation
 import UIKit
 
-/// Tracks the one long operation that can run at a time, and shows its progress and failures.
+/// Runs one window's long operations one after the other, and shows their progress and failures.
+/// The app stays usable meanwhile, so an operation started during another waits for its turn.
 @MainActor
 @Observable
 final class OperationCenter {
   struct Activity: Identifiable {
     var id = UUID()
     var title: String
+    /// The TV it's for, which may not be the one the window shows anymore.
+    var device: Device?
     var status: String = ""
     var fraction: Double?
   }
@@ -19,54 +22,122 @@ final class OperationCenter {
     var message: String
   }
 
-  var activity: Activity?
-  var failure: Failure?
+  private struct Pending {
+    var title: String
+    var device: Device?
+    var continuesInBackground: Bool
+    var operation: (@escaping Progress) async throws -> Void
+  }
+
+  /// The TV the window shows, which the operations started from now on are for.
+  @ObservationIgnored var device: Device?
+  private(set) var activity: Activity?
+  private var pending: [Pending] = []
+  private var shownFailure: Failure?
+  private var waitingFailures: [Failure] = []
   private var task: Task<Void, Never>?
-  private var didRunOutOfBackgroundTime = false
+  private var interruption: String?
 
   typealias Progress = @Sendable (Double?, String) -> Void
 
+  var pendingCount: Int { pending.count }
+
+  /// The failure to show. Others wait until it's dismissed, by setting it to nil.
+  var failure: Failure? {
+    get { shownFailure }
+    set {
+      if let newValue {
+        if shownFailure == nil { shownFailure = newValue } else { waitingFailures.append(newValue) }
+      } else {
+        shownFailure = nil
+        guard !waitingFailures.isEmpty else { return }
+        Task {
+          // An alert presented while another is still closing is dropped.
+          try? await Task.sleep(for: .seconds(0.6))
+          if shownFailure == nil, !waitingFailures.isEmpty { shownFailure = waitingFailures.removeFirst() }
+        }
+      }
+    }
+  }
+
+  /// - Parameters:
+  ///   - continuesInBackground: Whether it's long enough to ask iOS to let it finish after the app
+  ///     leaves the screen.
+  ///   - allowsRepeats: Whether it can wait behind another with the same title and TV. Otherwise a second
+  ///     tap on the same button does nothing.
   func run(
-    _ title: LocalizedStringResource,
+    _ title: LocalizedStringResource, continuesInBackground: Bool = false,
+    allowsRepeats: Bool = false,
     operation: @escaping (@escaping Progress) async throws -> Void
   ) {
-    guard activity == nil else { return }
     let title = String(localized: title)
-    activity = Activity(title: title)
-    let id = activity?.id
-    let background = BackgroundTime()
+    let isRunning = activity?.title == title && activity?.device?.id == device?.id
+    let isWaiting = pending.contains { $0.title == title && $0.device?.id == device?.id }
+    guard allowsRepeats || !(isRunning || isWaiting) else { return }
+    pending.append(
+      Pending(
+        title: title, device: device, continuesInBackground: continuesInBackground,
+        operation: operation))
+    startNext()
+  }
+
+  func cancel() {
+    task?.cancel()
+  }
+
+  private func startNext() {
+    guard activity == nil, !pending.isEmpty else { return }
+    let next = pending.removeFirst()
+    let activity = Activity(title: next.title, device: next.device)
+    let id = activity.id
+    self.activity = activity
+    interruption = nil
+
     // iOS only grants a short time, so an operation it can't finish fails with a clear reason.
+    let background = BackgroundTime()
     background.begin { [weak self] in
-      self?.didRunOutOfBackgroundTime = true
-      self?.cancel()
+      self?.interrupt(String(localized: "iOS stopped the operation because the app was in the background. Keep the app open until it finishes."))
     }
-    didRunOutOfBackgroundTime = false
+    var continued: ContinuedProcessing?
+    if next.continuesInBackground {
+      continued = ContinuedProcessing(
+        title: next.title,
+        onStart: { background.end() },
+        onExpiration: { [weak self] in
+          self?.interrupt(String(localized: "The operation was stopped while the app was in the background. Start it again to finish it."))
+        })
+    }
+
     task = Task {
-      defer { background.end() }
       let progress: Progress = { fraction, status in
         Task { @MainActor in
           guard self.activity?.id == id else { return }
           self.activity?.fraction = fraction
           self.activity?.status = status
+          continued?.update(fraction: fraction, status: status)
         }
       }
+      var succeeded = false
       do {
-        try await operation(progress)
+        try await next.operation(progress)
+        succeeded = true
       } catch {
-        if didRunOutOfBackgroundTime {
-          failure = Failure(
-            title: title,
-            message: String(localized: "iOS stopped the operation because the app was in the background. Keep the app open until it finishes."))
+        if let interruption {
+          failure = Failure(title: next.title, message: interruption)
         } else if !(error is CancellationError), !Task.isCancelled {
-          failure = Failure(title: title, message: DeviceError.message(for: error))
+          failure = Failure(title: next.title, message: DeviceError.message(for: error))
         }
       }
-      activity = nil
+      continued?.finish(success: succeeded)
+      background.end()
+      self.activity = nil
+      startNext()
     }
   }
 
-  func cancel() {
-    task?.cancel()
+  private func interrupt(_ reason: String) {
+    interruption = reason
+    cancel()
   }
 }
 

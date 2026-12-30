@@ -5,15 +5,16 @@ struct DeviceEditorView: View {
   @State var device: Device
   @State var secrets: DeviceSecrets
   var isNew: Bool
+  @State var portText = ""
 
   @Environment(DeviceStore.self) private var store
+  @Environment(AppNavigator.self) private var navigator
   @Environment(CertificateStore.self) private var certificates
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dismissAddFlow) private var dismissAddFlow
 
   /// What the form opened with, to tell whether closing it would lose anything.
   @State private var original: (device: Device, secrets: DeviceSecrets)?
-  @State private var portText = ""
   @State private var isImportingKey = false
   @State private var isSaving = false
   @State private var errorMessage: String?
@@ -22,6 +23,7 @@ struct DeviceEditorView: View {
   @State private var keyFileName: String?
   @State private var didForgetHostKey = false
   @State private var shouldUpdateKey = false
+  @State private var deviceToRemove: Device?
 
   private var hasChanges: Bool {
     guard let original else { return false }
@@ -30,7 +32,7 @@ struct DeviceEditorView: View {
   }
 
   private var canSave: Bool {
-    guard !device.name.trimmed.isEmpty, !device.host.trimmed.isEmpty,
+    guard !device.name.trimmed.isEmpty, !TVAddress.normalized(device.host).isEmpty,
       let port = Int(portText), (1...65535).contains(port), !device.username.trimmed.isEmpty
     else { return false }
     switch device.authentication {
@@ -49,9 +51,9 @@ struct DeviceEditorView: View {
             .textInputAutocapitalization(.words)
             .multilineTextAlignment(.trailing)
         }
-        LabeledContent("IP Address") {
-          TextField("IP Address", text: $device.host, prompt: Text("192.168.1.50"))
-            .keyboardType(.numbersAndPunctuation)
+        LabeledContent("Address") {
+          TextField("Address", text: $device.host, prompt: Text("IP or hostname"))
+            .keyboardType(.URL)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .multilineTextAlignment(.trailing)
@@ -75,7 +77,10 @@ struct DeviceEditorView: View {
             .autocorrectionDisabled()
             .multilineTextAlignment(.trailing)
         }
-        Picker("Method", selection: $device.authentication) {
+        Picker(
+          LocalizedStringResource("SignIn.Method", defaultValue: "Method"),
+          selection: $device.authentication
+        ) {
           ForEach(DeviceAuthentication.allCases) { method in
             Text(method.title).tag(method)
           }
@@ -85,7 +90,7 @@ struct DeviceEditorView: View {
 
       Section {
         Button("Check Connection", systemImage: "network") { checkConnection() }
-          .disabled(device.host.trimmed.isEmpty || isChecking)
+          .disabled(TVAddress.normalized(device.host).isEmpty || isChecking)
         if isChecking {
           ProgressView()
         }
@@ -108,9 +113,17 @@ struct DeviceEditorView: View {
         } footer: {
           Text("Use this only if you reset the TV and the app reports that its identity has changed.")
         }
-      }
 
+        Section {
+          DestructiveRow(title: "Remove TV") {
+            deviceToRemove = store.devices.first { $0.id == device.id }
+          }
+          .disabled(isSaving)
+        }
+      }
     }
+    .readableWidth()
+    .deviceRemoval($deviceToRemove) { navigator.devicesPath = [] }
     .scrollDismissesKeyboard(.interactively)
     .alert(isNew ? String(localized: "Couldn't Add the TV") : String(localized: "Couldn't Save the TV"), isPresented: isShowingError) {
       Button("OK", role: .cancel) {}
@@ -124,16 +137,24 @@ struct DeviceEditorView: View {
         if isSaving {
           ProgressView()
         } else {
-          Button("Save", role: .confirm) { save() }
+          Button("Save", systemImage: "checkmark", role: .confirm) { save() }
             .disabled(!canSave)
         }
       }
     }
     .onAppear {
       guard original == nil else { return }
-      original = (device, secrets)
-      portText = String(device.port)
+      // Not what the form opened with when it continues with unsaved changes.
+      if !isNew, let stored = store.devices.first(where: { $0.id == device.id }) {
+        original = (stored, store.secrets(for: stored))
+      } else {
+        original = (device, secrets)
+      }
+      if portText.isEmpty { portText = String(device.port) }
     }
+    .onChange(of: device) { keepDraft() }
+    .onChange(of: secrets) { keepDraft() }
+    .onChange(of: portText) { keepDraft() }
     // Swiping the sheet down would lose what was typed without asking. Back still leaves the form.
     .interactiveDismissDisabled(hasChanges || isSaving)
     .fileImporter(isPresented: $isImportingKey, allowedContentTypes: [.data, .text]) { result in
@@ -226,7 +247,7 @@ struct DeviceEditorView: View {
 
   private func checkConnection() {
     isChecking = true
-    let host = device.host.trimmed
+    let host = TVAddress.normalized(device.host)
     Task {
       check = await DeviceSetupClient().checkConnection(host: host)
       isChecking = false
@@ -246,6 +267,13 @@ struct DeviceEditorView: View {
     errorMessage = nil
   }
 
+  /// Keeps the changes to a saved TV while its form is open, which is rebuilt if the layout changes.
+  private func keepDraft() {
+    guard !isNew, navigator.devicesPath.last == .device(device.id) else { return }
+    navigator.deviceDraft =
+      hasChanges ? DeviceDraft(device: device, secrets: secrets, portText: portText) : nil
+  }
+
   /// Fetches the key if needed and proves the login works before saving anything. A change that
   /// doesn't affect the connection, such as a new name, works without reaching the TV.
   private func save() {
@@ -257,7 +285,7 @@ struct DeviceEditorView: View {
     shouldUpdateKey = false
     var candidate = device
     candidate.name = device.name.trimmed
-    candidate.host = device.host.trimmed
+    candidate.host = TVAddress.normalized(device.host)
     candidate.username = device.username.trimmed
     candidate.port = Int(portText) ?? device.port
     var candidateSecrets = secrets
@@ -304,7 +332,7 @@ struct DeviceEditorView: View {
           throw error
         }
         try store.save(candidate, secrets: candidateSecrets)
-        if isNew { store.selectedID = candidate.id }
+        if isNew { navigator.select(candidate.id, in: store) }
         if let dismissAddFlow { dismissAddFlow() } else { dismiss() }
       } catch {
         errorMessage = DeviceError.message(for: error)

@@ -7,6 +7,11 @@ import UIKit
 final class OverlayWindowPresenter {
   private let level: UIWindow.Level
   private var window: UIWindow?
+  /// The scene to cover, as set by `overlayScene(for:)`. With several windows open, each has its own.
+  fileprivate weak var scene: UIWindowScene?
+
+  /// Asks the scene itself, because SwiftUI's `scenePhase` can lag behind it.
+  var isSceneInBackground: Bool { scene?.activationState == .background }
 
   init(level: UIWindow.Level = .alert + 1) {
     self.level = level
@@ -23,7 +28,7 @@ final class OverlayWindowPresenter {
       window.rootViewController = controller
       return
     }
-    guard let scene = activeScene else { return }
+    guard let scene else { return }
     let window = UIWindow(windowScene: scene)
     window.windowLevel = level
     window.backgroundColor = .clear
@@ -38,9 +43,43 @@ final class OverlayWindowPresenter {
     self.window = nil
     window.windowScene?.windows.first { $0 !== window }?.makeKey()
   }
+}
 
-  private var activeScene: UIWindowScene? {
-    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+extension View {
+  /// Makes `presenter` cover the window this view is in. `onReady` is called once it can.
+  func overlayScene(for presenter: OverlayWindowPresenter, onReady: @escaping () -> Void = {})
+    -> some View
+  {
+    background {
+      SceneReader { scene in
+        presenter.scene = scene
+        onReady()
+      }
+      .accessibilityHidden(true)
+    }
+  }
+}
+
+private struct SceneReader: UIViewRepresentable {
+  var onChange: (UIWindowScene) -> Void
+
+  func makeUIView(context: Context) -> ReaderView {
+    let view = ReaderView()
+    view.onChange = onChange
+    view.isUserInteractionEnabled = false
+    return view
+  }
+
+  func updateUIView(_ view: ReaderView, context: Context) {}
+
+  final class ReaderView: UIView {
+    var onChange: ((UIWindowScene) -> Void)?
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      guard let scene = window?.windowScene else { return }
+      // After the current update, as this can change what SwiftUI is showing.
+      Task { onChange?(scene) }
+    }
   }
 }

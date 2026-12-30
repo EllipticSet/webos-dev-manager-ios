@@ -74,6 +74,7 @@ private struct ConfirmationAlertModifier<Item>: ViewModifier {
         updateWindow()
       }
       .onChange(of: isPartiallyFolded) { updateWindow() }
+      .overlayScene(for: window)
       .onDisappear { window.hide() }
   }
 

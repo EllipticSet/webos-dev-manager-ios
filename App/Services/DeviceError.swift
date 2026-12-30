@@ -11,6 +11,7 @@ enum DeviceError: LocalizedError {
   case missingCredentials
   case keyServerUnavailable
   case hostKeyChanged
+  case hostNotFound(String)
   case commandFailed(command: String, status: Int, message: String)
   case lunaResponse(String)
   case lunaUnknownMethod(String)
@@ -39,6 +40,8 @@ enum DeviceError: LocalizedError {
       String(localized: "Can't reach the Key Server. Turn it on in the Developer Mode app and try again.")
     case .hostKeyChanged:
       String(localized: "The TV's identity has changed since the last connection. If you reset the TV, use “Forget TV Identity” in its settings.")
+    case .hostNotFound(let host):
+      String(localized: "Can't find “\(host)” on the network. Check the name, or use the TV's IP address.")
     case .commandFailed(_, let status, let message):
       message.isEmpty ? String(localized: "The command failed on the TV (code \(status)).") : message
     case .lunaResponse(let text), .lunaUnknownMethod(let text), .lunaServiceNotFound(let text):
@@ -87,6 +90,9 @@ enum DeviceError: LocalizedError {
       return error.errorDescription!
     case is IOError, is ChannelError:
       return String(localized: "Couldn't connect to the TV. Make sure it's on and on the same Wi-Fi network.")
+    case let error as NIOConnectionError
+      where error.connectionErrors.isEmpty && (error.dnsAError != nil || error.dnsAAAAError != nil):
+      return DeviceError.hostNotFound(error.host).errorDescription ?? ""
     case is NIOConnectionError:
       return String(localized: "Can't reach the TV. Check the address and port, and that Developer Mode is on.")
     default:

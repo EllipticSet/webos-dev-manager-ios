@@ -77,10 +77,11 @@ struct LunaMonitorView: View {
         LunaCallDetailView(call: call)
           .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-              Button("Done", role: .confirm) { selectedCall = nil }
+              Button("Done", systemImage: "checkmark", role: .confirm) { selectedCall = nil }
             }
           }
       }
+      .holdsResults()
     }
     .onDisappear { stop() }
   }

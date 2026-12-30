@@ -49,6 +49,7 @@ struct RepositoriesView: View {
         Text(customFooter)
       }
     }
+    .readableWidth()
     .navigationTitle("Repositories")
     .navigationBarTitleDisplayMode(.inline)
     .alert("Add Repository", isPresented: $isAdding) {

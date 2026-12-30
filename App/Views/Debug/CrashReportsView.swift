@@ -16,7 +16,7 @@ struct CrashReportsView: View {
         ErrorStateView(message: message) { Task { await load() } }
       case .loaded(let items):
         List(items) { report in
-          NavigationLink(value: DebugDestination.crashReport(report)) {
+          NavigationLink(value: Route.debug(.crashReport(report))) {
             VStack(alignment: .leading, spacing: 2) {
               Text(report.title).lineLimit(2)
               if !report.summary.isEmpty {
@@ -36,12 +36,16 @@ struct CrashReportsView: View {
             Button("Delete", systemImage: "trash") { reportToDelete = report }
               .tint(.red)
           }
+          .contextMenu {
+            Button("Delete", systemImage: "trash", role: .destructive) { reportToDelete = report }
+          }
         }
         .overlay {
           if items.isEmpty {
             ContentUnavailableView("No Crash Reports", systemImage: "checkmark.seal")
           }
         }
+        .readableWidth()
         .refreshable { await load() }
       }
     }

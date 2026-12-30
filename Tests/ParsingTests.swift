@@ -476,3 +476,19 @@ struct DevModeStatusTests {
     #expect(DevModeStatus(remaining: "soon", checked: checked).expiration == nil)
   }
 }
+
+@Suite struct CommandOutputTests {
+  @Test func onlySilentSuccessIsUnanswered() {
+    #expect(CommandOutput(stdout: Data(), stderr: Data(), status: 0).isUnanswered)
+    #expect(!CommandOutput(stdout: Data("{}".utf8), stderr: Data(), status: 0).isUnanswered)
+    #expect(!CommandOutput(stdout: Data(), stderr: Data("denied".utf8), status: 0).isUnanswered)
+    #expect(!CommandOutput(stdout: Data(), stderr: Data(), status: 1).isUnanswered)
+  }
+
+  @Test func failedCommandThrows() throws {
+    let failed = CommandOutput(stdout: Data(), stderr: Data("missing\n".utf8), status: 1)
+    #expect(throws: DeviceError.self) { try failed.checked("cat file") }
+    let fine = CommandOutput(stdout: Data("ok".utf8), stderr: Data(), status: 0)
+    #expect(try fine.checked("cat file").text == "ok")
+  }
+}

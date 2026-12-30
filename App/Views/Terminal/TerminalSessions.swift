@@ -1,6 +1,6 @@
 import Observation
 
-/// The open terminals for one TV. They're kept above the tabs, which are rebuilt when the layout
+/// One window's open terminals for one TV. They're kept above the tabs, which are rebuilt when the layout
 /// switches between the tab bar and the sidebar, such as when iPhone Duo opens or closes.
 @MainActor
 @Observable
@@ -8,6 +8,9 @@ final class TerminalSessions {
   private(set) var sessions: [TerminalSession] = []
   var selectedID: TerminalSession.ID?
   private var nextNumber = 1
+
+  // When its window is closed. Each session keeps itself alive while it's connected.
+  isolated deinit { sessions.forEach { $0.close() } }
 
   var selected: TerminalSession? {
     sessions.first { $0.id == selectedID }

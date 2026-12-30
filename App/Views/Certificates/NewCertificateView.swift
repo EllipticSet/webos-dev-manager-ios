@@ -78,13 +78,13 @@ struct NewCertificateView: View {
       .scrollDismissesKeyboard(.interactively)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel", role: .cancel) { dismiss() }
+          Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
           if isWorking {
             ProgressView()
           } else {
-            Button("Save", role: .confirm) { save() }
+            Button("Save", systemImage: "checkmark", role: .confirm) { save() }
               .disabled(!canSave)
           }
         }

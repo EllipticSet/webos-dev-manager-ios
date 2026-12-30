@@ -7,6 +7,7 @@ struct RepositoryListView: View {
   var service: DeviceService
 
   @Environment(RepositoryStore.self) private var repositories
+  @Environment(AppNavigator.self) private var navigator
   @State private var feeds: [RepositoryFeed] = []
   @State private var isLoading = false
   /// Changes after every load, so the loading row asks for the next page.
@@ -15,8 +16,12 @@ struct RepositoryListView: View {
 
   private var isPending: Bool { feeds.contains(where: \.isPending) }
 
+  private func item(id: String) -> RepositoryItem? {
+    feeds.lazy.flatMap(\.items).first { $0.id == id }
+  }
+
   var body: some View {
-    List {
+    List(selection: navigator.showsAppDetailBeside ? navigator.selectedApp { item(id: $0) } : nil) {
       AppsSectionPicker(section: $section)
       ForEach(feeds) { feed in
         let items = visibleItems(of: feed)
@@ -24,9 +29,12 @@ struct RepositoryListView: View {
         if !items.isEmpty || showsError {
           Section(isExpanded: isExpanded(feed)) {
             ForEach(items) { item in
-              NavigationLink(value: AppsDestination.app(id: item.id, catalogItem: item)) {
+              AppRowLink(destination: .app(id: item.id, catalogItem: item)) {
                 RepositoryRow(item: item, installed: model.installedApp(id: item.id))
               }
+              .tag(item.id)
+              // Otherwise a row can stay the link it was before the details moved beside it.
+              .id("\(item.id) \(navigator.showsAppDetailBeside)")
             }
             if showsError, let errorMessage = feed.errorMessage {
               Text(errorMessage).foregroundStyle(.secondary).font(.footnote)
@@ -52,6 +60,7 @@ struct RepositoryListView: View {
       }
     }
     .listSectionSpacing(.compact)
+    .readableWidth(isColumn: navigator.showsAppDetailBeside)
     .overlay { stateOverlay }
     .searchable(text: $searchText, prompt: "Search Apps")
     .refreshable { reset() }
@@ -104,7 +113,7 @@ struct RepositoryListView: View {
       } description: {
         Text("Turn on a repository to browse its apps.")
       } actions: {
-        NavigationLink("Repositories", value: AppsDestination.repositories)
+        AppsLink(destination: .repositories) { Text("Repositories") }
       }
     } else if hasOnlyErrors, let message = feeds.first?.errorMessage {
       ErrorStateView(message: message) { feeds.indices.forEach { feeds[$0].errorMessage = nil } }

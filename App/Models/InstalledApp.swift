@@ -10,6 +10,11 @@ struct InstalledApp: Identifiable, Decodable, Hashable, Sendable {
   var folderPath: String?
   var icon: String?
 
+  /// The title, or the ID for an app that has none.
+  var name: String {
+    title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? id : title
+  }
+
   var iconPath: String? {
     guard let folderPath, let icon else { return nil }
     return folderPath.appendingPathSegment(icon)

@@ -12,6 +12,11 @@ enum TemporaryFiles {
     return folder.appending(path: name, directoryHint: .notDirectory)
   }
 
+  static func contains(_ file: URL) -> Bool {
+    file.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL.path
+      == directory.standardizedFileURL.path
+  }
+
   static func remove(_ file: URL) {
     try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
   }

@@ -13,9 +13,12 @@ struct DeviceSetupClient: Sendable {
 
   /// Downloads the key the Developer Mode app offers while its Key Server is on.
   func fetchDevModeKey(host: String, passphrase: String) async throws -> String {
+    // The Key Server has no HTTPS, and iOS only allows that for IP addresses and names ending in
+    // .local, not for others that a router gives, such as tv.lan.
+    let address = try await TVAddress.ipAddress(for: host)
     var components = URLComponents()
     components.scheme = "http"
-    components.host = host
+    components.host = address.contains(":") ? "[\(address)]" : address
     components.port = Int(Self.keyServerPort)
     components.path = "/webos_rsa"
     guard let url = components.url else { throw DeviceError.keyServerUnavailable }

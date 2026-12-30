@@ -4,7 +4,7 @@
 
 <h1>Dev Manager for webOS TV</h1>
 
-<p><strong>An iPhone companion app for LG webOS TVs in Developer Mode or with root access.</strong></p>
+<p><strong>An iPhone and iPad companion app for LG webOS TVs in Developer Mode or with root access.</strong></p>
 
 <p>
   <a href="https://github.com/EllipticSet/webos-dev-manager-ios/actions/workflows/build-ipa.yml"><img src="https://github.com/EllipticSet/webos-dev-manager-ios/actions/workflows/build-ipa.yml/badge.svg?branch=main" alt="Build IPA"></a>
@@ -15,7 +15,7 @@
 
 </div>
 
-Manage your LG TV from your iPhone over your local network: install apps from the Homebrew catalog, browse files, open a terminal, renew your Developer Mode session and read logs, all without a computer.
+Manage your LG TV from your iPhone or iPad over your local network: install apps from the Homebrew catalog, browse files, open a terminal, renew your Developer Mode session and read logs, all without a computer.
 
 Inspired by [Device/DevMode Manager for webOS TV](https://github.com/webosbrew/dev-manager-desktop) by the webOS Homebrew project.
 
@@ -29,9 +29,11 @@ Inspired by [Device/DevMode Manager for webOS TV](https://github.com/webosbrew/d
 - **Terminal**: open SSH terminals on your TV, several at a time
 - **Info**: check TV details and renew your Developer Mode session (or export a renewal script for cron)
 - **Debug**: live logs, crash reports, PmLog levels and a Luna bus monitor
+- **Several TVs**: switch between your TVs, or open each in its own window on iPad and iPhone Duo
+- **Made for iPad**: sidebar, menu bar, keyboard shortcuts, and drag and drop to install apps and move files
 - **Certificates**: create SSH keys to sign in to rooted TVs without a password
 - **App lock**: protect the app with a passcode, and unlock it with Face ID or Touch ID
-- **Languages**: English and Italian, following the language of your iPhone
+- **Languages**: English, Italian and Russian, following the language of your device
 
 ## Screenshots
 
@@ -52,6 +54,38 @@ Swipe or scroll sideways to see every screen.
     <td align="center"><img src="docs/screenshots/framed/iphone-18-pro/07-settings.png" alt="iPhone 18 Pro: Settings" width="220"><br><sub>Settings</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
   </tr>
 </table>
+
+**iPad Pro**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/01-apps-installed.png" alt="iPad Pro: Installed apps" width="400"><br><sub>Installed apps</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/02-apps-available.png" alt="iPad Pro: Homebrew catalog" width="400"><br><sub>Homebrew catalog</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/03-app-detail.png" alt="iPad Pro: App details" width="400"><br><sub>App details</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/04-files.png" alt="iPad Pro: Files" width="400"><br><sub>Files</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/05-info.png" alt="iPad Pro: TV info" width="400"><br><sub>TV info</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/06-root-settings.png" alt="iPad Pro: Root settings" width="400"><br><sub>Root settings</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-landscape/07-settings.png" alt="iPad Pro: Settings" width="400"><br><sub>Settings</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>iPad Pro (portrait)</strong></summary>
+<br>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/01-apps-installed.png" alt="iPad Pro (portrait): Installed apps" width="280"><br><sub>Installed apps</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/02-apps-available.png" alt="iPad Pro (portrait): Homebrew catalog" width="280"><br><sub>Homebrew catalog</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/03-app-detail.png" alt="iPad Pro (portrait): App details" width="280"><br><sub>App details</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/04-files.png" alt="iPad Pro (portrait): Files" width="280"><br><sub>Files</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/05-info.png" alt="iPad Pro (portrait): TV info" width="280"><br><sub>TV info</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/06-root-settings.png" alt="iPad Pro (portrait): Root settings" width="280"><br><sub>Root settings</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+    <td align="center"><img src="docs/screenshots/framed/ipad-pro-portrait/07-settings.png" alt="iPad Pro (portrait): Settings" width="280"><br><sub>Settings</sub><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+  </tr>
+</table>
+
+</details>
 
 <details>
 <summary><strong>iPhone Duo (closed)</strong></summary>
@@ -93,13 +127,13 @@ Swipe or scroll sideways to see every screen.
 
 | Requirement | Supported configuration |
 | --- | --- |
-| iPhone | iOS 26 or later |
+| iPhone or iPad | iOS 26 or iPadOS 26, or later |
 | TV | LG webOS TV with Developer Mode enabled, or rooted (e.g. with Homebrew Channel) |
-| Network | iPhone and TV on the same local network |
+| Network | iPhone or iPad and TV on the same local network |
 
 ## Installation
 
-There are two ways to get the app on your iPhone. Both are free and need only an Apple ID.
+There are two ways to get the app on your iPhone or iPad. Both are free and need only an Apple ID.
 
 | | Sideload the IPA | Build with Xcode |
 | --- | --- | --- |
@@ -113,13 +147,13 @@ Every update pushed to `main` is built automatically and published in [Releases]
 
 1. Download **[Dev-Manager.ipa](https://github.com/EllipticSet/webos-dev-manager-ios/releases/latest/download/Dev-Manager.ipa)** from the latest release.
 2. Install it with one of the tools below. The IPA is unsigned: the tool signs it with your Apple ID during installation.
-3. On the iPhone, enable **Settings → Privacy & Security → Developer Mode** if asked, and restart.
+3. On the device, enable **Settings → Privacy & Security → Developer Mode** if asked, and restart.
 4. If iOS reports an untrusted developer, open **Settings → General → VPN & Device Management**, select your Apple ID and choose **Trust**.
 
 <details>
 <summary><strong>Sideloadly</strong> (macOS and Windows, via USB)</summary>
 
-1. Install [Sideloadly](https://sideloadly.io) and connect the iPhone with a cable.
+1. Install [Sideloadly](https://sideloadly.io) and connect the iPhone or iPad with a cable.
 2. Drag `Dev-Manager.ipa` onto the Sideloadly window.
 3. Enter your Apple ID and select **Start**.
 
@@ -128,8 +162,8 @@ Every update pushed to `main` is built automatically and published in [Releases]
 <details>
 <summary><strong>AltStore</strong> (macOS and Windows)</summary>
 
-1. Install AltServer on your computer and AltStore on the iPhone by following the [AltStore guide](https://faq.altstore.io).
-2. Open `Dev-Manager.ipa` on the iPhone (for example from the Files app) and share it to AltStore, or select **+** in **My Apps** and choose the file.
+1. Install AltServer on your computer and AltStore on the device by following the [AltStore guide](https://faq.altstore.io).
+2. Open `Dev-Manager.ipa` on the device (for example from the Files app) and share it to AltStore, or select **+** in **My Apps** and choose the file.
 3. Keep AltServer running on the same network so AltStore can refresh the app.
 
 </details>
@@ -161,7 +195,7 @@ shasum -a 256 Dev-Manager.ipa
 
 2. Open `Dev Manager.xcodeproj` in Xcode 27 or later.
 3. Select the **Dev Manager** target, open **Signing & Capabilities** and choose your own team. If the bundle identifier is already taken, change it to something unique.
-4. Select your iPhone or a simulator and run the **Dev Manager** scheme.
+4. Select your iPhone, iPad or a simulator and run the **Dev Manager** scheme.
 
 Swift Package dependencies are resolved automatically:
 
@@ -187,7 +221,7 @@ The private keys in `Tests/TestKeys.swift` are test fixtures used only by the un
 
 ### Translations
 
-The app's text is in English in the code, with its Italian translation in `App/Localizable.xcstrings` (and the permission prompts in `App/InfoPlist.xcstrings`). Builds from the command line don't add new strings to the catalog, so when you add or change text in the app, add its Italian translation there too, or it shows in English. Text outside SwiftUI views, such as error messages, needs `String(localized:)` to be translated. `Tests/LocalizationTests.swift` checks that every translation keeps the placeholders of its English text.
+The app's text is in English in the code, with its Italian and Russian translations in `App/Localizable.xcstrings` (and the permission prompts in `App/InfoPlist.xcstrings`). Builds from the command line don't add new strings to the catalog, so when you add or change text in the app, add both its Italian and its Russian translation there too, or it shows in English in the language that lacks it. Text outside SwiftUI views, such as error messages, needs `String(localized:)` to be translated. `Tests/LocalizationTests.swift` checks that every translation keeps the placeholders of its English text.
 
 ### Automatic builds
 
@@ -195,7 +229,7 @@ The app's text is in English in the code, with its Italian translation in `App/L
 
 ## Privacy
 
-The app doesn't collect any data. Credentials stay in the iPhone's keychain and are used only to connect to your TVs. The only external services contacted are `repo.webosbrew.org` (Homebrew catalog) and `developer.lge.com` (Developer Mode status and renewal).
+The app doesn't collect any data. Credentials stay in the device's keychain and are used only to connect to your TVs. The only external services contacted are `repo.webosbrew.org` (Homebrew catalog) and `developer.lge.com` (Developer Mode status and renewal).
 
 ## Support
 

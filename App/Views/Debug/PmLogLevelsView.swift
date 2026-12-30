@@ -49,6 +49,7 @@ struct PmLogLevelsView: View {
             }
           }
         }
+        .readableWidth()
         .searchable(text: $searchText, prompt: "Search Contexts")
       }
     }

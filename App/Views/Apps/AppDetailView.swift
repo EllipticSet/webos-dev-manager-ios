@@ -9,11 +9,11 @@ struct AppDetailView: View {
   var service: DeviceService
 
   @Environment(OperationCenter.self) private var operations
-  @Environment(\.dismiss) private var dismiss
+  @Environment(AppNavigator.self) private var navigator
   @State private var isConfirmingRemoval = false
 
   private var installed: InstalledApp? { model.installedApp(id: appID) }
-  private var title: String { catalogItem?.title ?? installed?.title ?? appID }
+  private var title: String { catalogItem?.title ?? installed?.name ?? appID }
   private var manifest: PackageManifest? { catalogItem?.manifest }
   private var reasons: [IncompatibleReason] {
     catalogItem?.incompatibilities(with: model.details, homebrew: model.homebrew) ?? []
@@ -57,7 +57,7 @@ struct AppDetailView: View {
         }
         if installed != nil {
           Button("Open on TV", systemImage: "play.fill") { launch() }
-          Button("Uninstall", systemImage: "trash", role: .destructive) {
+          DestructiveRow(title: "Uninstall") {
             isConfirmingRemoval = true
           }
         }
@@ -72,6 +72,7 @@ struct AppDetailView: View {
         }
       }
     }
+    .readableWidth()
     .navigationTitle(title)
     .navigationBarTitleDisplayMode(.inline)
     .confirmationAlert(
@@ -124,7 +125,7 @@ struct AppDetailView: View {
   private func install(_ manifest: PackageManifest) {
     let service = service
     let model = model
-    operations.run("Installing \(title)") { progress in
+    operations.run("Installing \(title)", continuesInBackground: true) { progress in
       try await service.install(manifest: manifest, progress: progress)
       await model.load(service: service)
     }
@@ -142,11 +143,11 @@ struct AppDetailView: View {
     let service = service
     let model = model
     let id = appID
-    let leavesNothingToShow = catalogItem == nil
+    let navigator = navigator
     operations.run("Uninstalling \(title)") { _ in
       try await service.uninstall(appID: id)
       await model.load(service: service)
-      if leavesNothingToShow { dismiss() }
+      navigator.closeDetails(ofUninstalledApp: id)
     }
   }
 }

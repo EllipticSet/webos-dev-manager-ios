@@ -75,6 +75,7 @@ struct HomebrewSettingsView: View {
         Text("Configuration changes apply when the TV restarts.")
       }
     }
+    .readableWidth()
     .refreshable { await load() }
   }
 

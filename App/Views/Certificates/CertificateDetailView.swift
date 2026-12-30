@@ -45,6 +45,7 @@ struct CertificateDetailView: View {
           ForEach(devices.devices) { device in
             sendRow(for: device, certificate: certificate)
           }
+          .disabled(progress != nil)
         }
 
         Section {
@@ -60,7 +61,7 @@ struct CertificateDetailView: View {
         }
 
         Section {
-          Button("Delete Certificate", systemImage: "trash", role: .destructive) {
+          DestructiveRow(title: "Delete Certificate") {
             certificateToDelete = certificate
           }
           .disabled(progress != nil)
@@ -69,9 +70,12 @@ struct CertificateDetailView: View {
       .navigationTitle(certificate.name)
       .navigationBarTitleDisplayMode(.inline)
       .scrollDismissesKeyboard(.interactively)
-      .overlay {
+      .readableWidth()
+      .safeAreaInset(edge: .bottom) {
         if let progress {
-          SendProgressCard(progress: progress)
+          ProgressCard(
+            title: String(localized: "Sending to \(progress.deviceName)"), status: progress.status,
+            fraction: progress.fraction)
         }
       }
       .interactiveDismissDisabled(progress != nil)
@@ -186,31 +190,4 @@ private struct SendResult: Identifiable {
   var id = UUID()
   var title: LocalizedStringResource
   var message: LocalizedStringResource
-}
-
-private struct SendProgressCard: View {
-  var progress: SendProgress
-
-  var body: some View {
-    ZStack {
-      Color.black.opacity(0.3)
-        .ignoresSafeArea()
-      VStack(spacing: 16) {
-        Text("Sending to \(progress.deviceName)")
-          .font(.headline)
-          .multilineTextAlignment(.center)
-        ProgressView(value: progress.fraction)
-        Text(progress.status)
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-      }
-      .padding(24)
-      .frame(maxWidth: 340)
-      .background(.regularMaterial, in: .rect(cornerRadius: 24))
-      .padding()
-      .accessibilityElement(children: .combine)
-      .accessibilityAddTraits(.isModal)
-    }
-  }
 }

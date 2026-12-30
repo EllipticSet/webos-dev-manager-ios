@@ -9,6 +9,7 @@
     "supported": [
       "Base",
       "it",
+      "ru",
     ],
   },
   "packages": [
@@ -100,13 +101,13 @@
           "@executable_path/Frameworks",
         ],
         "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
-        "MARKETING_VERSION": "1.5.3",
+        "MARKETING_VERSION": "1.6.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "org.bg.devmanagerios",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "iphoneos",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_VERSION": "5.0",
-        "TARGETED_DEVICE_FAMILY": "1",
+        "TARGETED_DEVICE_FAMILY": "1,2",
       },
     }, {
       "name": "Dev Manager Tests",
@@ -135,7 +136,7 @@
         "PRODUCT_BUNDLE_IDENTIFIER": "org.bg.devmanagerios.tests",
         "SDKROOT": "iphoneos",
         "SWIFT_VERSION": "5.0",
-        "TARGETED_DEVICE_FAMILY": "1",
+        "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Dev Manager.app/Dev Manager",
       },
     },
